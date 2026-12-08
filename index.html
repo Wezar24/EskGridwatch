@@ -300,23 +300,22 @@
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
       <div id="viewResident">
 
-    <!-- 1-Tap Emergency Helplines -->
     <div class="sos-strip">
-      <a href="tel:10111" class="sos-btn sos-saps">🚓 SAPS: 10111</a>
+      <a href="tel:0357968027" class="sos-btn sos-saps">🚓 eSikhaleni SAPS: 035 796 8027</a>
       <a href="tel:0800428428" class="sos-btn sos-gbv">🆘 GBV: 0800 428 428</a>
     </div>
+    <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin:-6px 0 10px; font-weight:600;">
+      SAPS Alt: <a href="tel:0357968012" style="color:var(--danger); text-decoration:none; font-weight:800;">035 796 8012</a> • National: <a href="tel:10111" style="color:var(--danger); text-decoration:none; font-weight:800;">10111</a>
+    </div>
 
-    <!-- MULTI-PERSON MISSING & FOUND ALERTS CONTAINER -->
     <div id="missingPersonsFeed"></div>
 
-    <!-- General Verified Ward Update Banner -->
     <div class="official-banner" id="officialBannerBox">
-      <div class="tag" id="liveBannerTag">📢 Verified Ward & CPF Update</div>
+      <div class="tag" id="liveBannerTag">📢 Verified Ward Councillor Update</div>
       <p id="liveBannerText" style="white-space: pre-line; margin-top:4px;">Loading live ward feed...</p>
       <div class="time" id="liveBannerTime">Syncing with Ward Database...</div>
     </div>
 
-    <!-- 5-Second Quick Report Form with Category Tabs -->
     <div class="card">
       <div class="card-title">
         <span>Log Alert in 5 Seconds</span>
@@ -340,55 +339,42 @@
         <button type="button" class="cat-tab" onclick="filterIssueTab('infra', this)">💡 Lights & Roads</button>
       </div>
 
-      <!-- Tab 1: Power & Water -->
       <div class="issue-grid" id="grid-utilities">
         <div class="issue-option selected-power" onclick="selectIssue('Power Outage (Transformer)', 'power', this)">
-          <span class="icon">⚡</span>
-          <span class="lbl">Power Out</span>
+          <span class="icon">⚡</span><span class="lbl">Power Out</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Low Voltage / Flickering', 'power', this)">
-          <span class="icon">⚠️</span>
-          <span class="lbl">Flickering / Surge</span>
+          <span class="icon">⚠️</span><span class="lbl">Flickering / Surge</span>
         </div>
         <div class="issue-option" onclick="selectIssue('No Water (Taps Dry)', 'water', this)">
-          <span class="icon">🚰</span>
-          <span class="lbl">No Water</span>
+          <span class="icon">🚰</span><span class="lbl">No Water</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Burst Pipe / Street Leak', 'water', this)">
-          <span class="icon">🌊</span>
-          <span class="lbl">Burst Pipe</span>
+          <span class="icon">🌊</span><span class="lbl">Burst Pipe</span>
         </div>
       </div>
 
-      <!-- Tab 2: Crime & Safety -->
       <div class="issue-grid hidden" id="grid-safety">
         <div class="issue-option" onclick="selectIssue('Housebreaking / Theft Alert', 'safety', this)">
-          <span class="icon">🏠</span>
-          <span class="lbl">Housebreaking / Theft</span>
+          <span class="icon">🏠</span><span class="lbl">Housebreaking / Theft</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Domestic Violence / GBV Emergency', 'safety', this)">
-          <span class="icon">🆘</span>
-          <span class="lbl">Domestic Violence / GBV</span>
+          <span class="icon">🆘</span><span class="lbl">Domestic Violence / GBV</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Cable Theft / Suspicious Activity', 'safety', this)">
-          <span class="icon">🚨</span>
-          <span class="lbl">Cable Theft / Crime</span>
+          <span class="icon">🚨</span><span class="lbl">Cable Theft / Crime</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Flooded Bridge / Road Hazard', 'safety', this)">
-          <span class="icon">🌧️</span>
-          <span class="lbl">Flood / Road Hazard</span>
+          <span class="icon">🌧️</span><span class="lbl">Flood / Road Hazard</span>
         </div>
       </div>
 
-      <!-- Tab 3: Streetlights & Roads -->
       <div class="issue-grid hidden" id="grid-infra">
         <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'infra', this)">
-          <span class="icon">💡</span>
-          <span class="lbl">Dark Streetlights</span>
+          <span class="icon">💡</span><span class="lbl">Dark Streetlights</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Fallen Live Power Line', 'infra', this)">
-          <span class="icon">⚡</span>
-          <span class="lbl">Fallen Power Line</span>
+          <span class="icon">⚡</span><span class="lbl">Fallen Power Line</span>
         </div>
       </div>
 
@@ -396,9 +382,30 @@
       <input type="text" id="resStreet" placeholder="e.g. Near H-Section Clinic or Mazibuko Rd" />
 
       <button class="btn btn-primary" id="submitReportBtn" onclick="submitResidentReport()">Submit Verified Report</button>
+
+      <button type="button" class="btn btn-outline" style="border-color:#fca5a5; color:#b91c1c; font-weight:800; margin-top:10px;" onclick="toggleResidentMissingForm()">
+        🚨 Family Missing? Submit Alert for Ward Councillor Verification
+      </button>
+
+      <div id="residentMissingBox" class="hidden" style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:12px; margin-top:10px;">
+        <div style="font-size:0.8rem; font-weight:800; color:#991b1b; margin-bottom:4px;">Submit Missing Relative (Verified by Ward Councillor)</div>
+        <p style="font-size:0.72rem; color:#7f1d1d; margin-bottom:8px;">Goes directly to the Ward Councillor for verification before appearing on the main screen.</p>
+        <label for="resMpPhoto" style="margin-top:0;">1. Clear Photo</label>
+        <input type="file" id="resMpPhoto" accept="image/*" onchange="previewResMissingPhoto(event)" style="background:#fff; padding:6px; font-size:0.78rem;" />
+        <label for="resMpName">2. Missing Person Name & Age</label>
+        <input type="text" id="resMpName" placeholder="e.g. Sipho Mkhize (16)" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        <label for="resMpSeen">3. Last Seen Location & Time</label>
+        <input type="text" id="resMpSeen" placeholder="e.g. H-Section Taxi Rank at 16:00" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        <label for="resMpClothes">4. Clothing / Description</label>
+        <input type="text" id="resMpClothes" placeholder="e.g. Red hoodie, black jeans" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        <label for="resMpFamily">5. Your Name & Phone Number (Family Contact)</label>
+        <input type="text" id="resMpFamily" placeholder="e.g. Mama Mkhize - 082 555 0199" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        <button type="button" class="btn" style="background:#dc2626; color:#fff; padding:10px; font-size:0.82rem; margin-top:10px;" onclick="submitResidentMissingRequest()">
+          Send to Ward Councillor for Verification
+        </button>
+      </div>
     </div>
 
-    <!-- Live Community Status Summary -->
     <div class="card">
       <div class="card-title">
         <span>Live Ward Feed (Grouped)</span>
@@ -408,46 +415,43 @@
     </div>
   </div>
 
-  <!-- ==================== 2. COUNCILLOR PIN LOCK SCREEN ==================== -->
   <div id="viewPinLock" class="hidden">
     <div class="card" style="text-align:center; padding:28px 16px;">
       <div style="font-size:2.2rem; margin-bottom:8px;">🔐</div>
-      <div class="card-title" style="justify-content:center; margin-bottom:6px;">Councillor, CPF & Municipal Access</div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Enter Ward Admin PIN to manage live utility faults, missing person alerts, and WhatsApp broadcasts. (PIN: <strong>1234</strong>)</p>
+      <div class="card-title" style="justify-content:center; margin-bottom:6px;">Ward Councillor Command Access</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+        Enter Ward Councillor PIN to verify alerts and manage ward updates. (PIN: <strong>1234</strong>)
+      </p>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:8px; max-width:190px; margin:0 auto;" />
       <button class="btn btn-primary" style="max-width:190px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
     </div>
   </div>
+    <div id="viewAdmin" class="hidden">
 
-  <!-- ==================== 3. COUNCILLOR / CPF DASHBOARD ==================== -->
-  <div id="viewAdmin" class="hidden">
-
-    <!-- KPI Metrics -->
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="num" id="kpiTotalReports">0</div>
-        <div class="desc">Live Reports</div>
-      </div>
-      <div class="kpi">
-        <div class="num" id="kpiActiveClusters">0</div>
-        <div class="desc">Grouped Alerts</div>
-      </div>
-      <div class="kpi">
-        <div class="num" style="color:var(--success);">98%</div>
-        <div class="desc">Noise Reduced</div>
-      </div>
+    <div style="background:#0f172a; color:#fff; padding:8px 14px; border-radius:10px; font-size:0.75rem; font-weight:700; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span>Logged in as: Ward Councillor (Sole Verifier)</span>
+      <button onclick="lockAdmin()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.7rem; cursor:pointer;">Lock</button>
     </div>
 
-    <!-- DEDICATED MULTI-PERSON MISSING & VULNERABLE RESIDENTS BROADCAST -->
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num" id="kpiTotalReports">0</div><div class="desc">Live Reports</div></div>
+      <div class="kpi"><div class="num" id="kpiActiveClusters">0</div><div class="desc">Grouped Alerts</div></div>
+      <div class="kpi"><div class="num" style="color:var(--success);">98%</div><div class="desc">Noise Reduced</div></div>
+    </div>
+
+    <div id="pendingMissingCard" class="card hidden" style="border: 2px solid #f59e0b; background: #fffbeb;">
+      <div class="card-title" style="color: #92400e;">
+        <span>⏳ Family Requests Awaiting Verification</span>
+        <span class="badge-crit" id="pendingMissingCount" style="background:#fef3c7; color:#92400e;">0 Pending</span>
+      </div>
+      <div id="pendingMissingList"></div>
+    </div>
+
     <div class="card" style="border: 2px solid #fca5a5; background: #fffafa;">
       <div class="card-title" style="color: var(--danger);">
-        <span>🚨 Missing Person / Vulnerable Alert</span>
-        <span class="badge-crit">Multi-Alert Ready</span>
+        <span>🚨 Publish Missing Person Alert</span>
+        <span class="badge-crit">Councillor Verified</span>
       </div>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-        Add one or multiple missing residents—each alert stacks cleanly at the top and auto-clears 24 hrs after being found:
-      </p>
-
       <label for="mpPhotoInput" style="margin-top:0;">1. Upload Recent Clear Photo (Auto-Compressed)</label>
       <div style="display:flex; gap:10px; align-items:center; background:#fff; border:1.5px dashed #fca5a5; padding:8px; border-radius:11px;">
         <img id="mpPhotoPreview" src="" alt="Preview" class="hidden" style="width:54px; height:64px; object-fit:cover; border-radius:7px; border:1px solid #cbd5e1;" />
@@ -466,179 +470,137 @@
       </div>
 
       <label for="mpClothing">4. Clothing / Identifying Features</label>
-      <input type="text" id="mpClothing" placeholder="e.g. Wearing blue doek, navy cardigan, black skirt" style="padding:9px 10px; font-size:0.84rem;" />
+      <input type="text" id="mpClothing" placeholder="e.g. Wearing blue doek, navy cardigan" style="padding:9px 10px; font-size:0.84rem;" />
 
-      <label for="mpContact">5. Verified CPF / SAPS Contact Number</label>
-      <input type="tel" id="mpContact" placeholder="e.g. 082 555 0199 (CPF Sector Lead) or 10111" style="padding:9px 10px; font-size:0.84rem;" />
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
+        <div>
+          <label for="mpFamilyName" style="margin-top:0;">5. Family Contact Name</label>
+          <input type="text" id="mpFamilyName" placeholder="e.g. Sis Nomsa (Daughter)" style="padding:9px 10px; font-size:0.84rem;" />
+        </div>
+        <div>
+          <label for="mpContact" style="margin-top:0;">6. Family Phone Number</label>
+          <input type="tel" id="mpContact" placeholder="e.g. 082 555 0199" style="padding:9px 10px; font-size:0.84rem;" />
+        </div>
+      </div>
 
       <button class="btn" style="background: var(--danger); color: #fff; margin-top: 12px;" onclick="publishMissingPersonAlert()">
         🚨 Publish Missing Alert & Copy for WhatsApp
       </button>
-
-      <!-- Active & Found Missing Person Manager List -->
       <div id="adminMissingList" style="margin-top:14px;"></div>
     </div>
 
-    <!-- Active Grouped Faults & Safety Alerts -->
     <div class="card">
-      <div class="card-title">
-        <span>Grouped Utility & Safety Alerts</span>
-      </div>
+      <div class="card-title"><span>Grouped Utility & Safety Alerts</span></div>
       <div id="adminClusterList"></div>
     </div>
 
-    <!-- 1-Click WhatsApp General Utility & Ward Status Broadcast -->
     <div class="card">
-      <div class="card-title">
-        <span>📢 General Ward & Utility Broadcast</span>
-      </div>
-      <label for="adminNoticeInput">Post Official Update or Tanker Schedule (or leave blank to auto-summarize)</label>
-      <textarea id="adminNoticeInput" rows="3" placeholder="e.g. Water tanker arriving at J-Section Hall at 16:30. Transformer #4 repair team on site."></textarea>
-      <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">
-        Publish Live Update & Copy WhatsApp Message
-      </button>
-      <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">
-        🗑️ Clear / Hide General Notice Banner
-      </button>
+      <div class="card-title"><span>📢 General Ward & Utility Broadcast</span></div>
+      <label for="adminNoticeInput">Post Official Update or Tanker Schedule</label>
+      <textarea id="adminNoticeInput" rows="3" placeholder="e.g. Water tanker arriving at J-Section Hall at 16:30."></textarea>
+      <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">Publish Live Update & Copy WhatsApp Message</button>
+      <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">🗑️ Clear / Hide General Notice Banner</button>
     </div>
 
-    <!-- Monthly Repeat-Failure Council Evidence -->
     <div class="card">
       <div class="card-title">
         <span>📊 Council Capital Budget & Safety Audit</span>
         <span class="badge-crit">Cloud Saved</span>
       </div>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-        Timestamped infrastructure & safety hotspot log for uMhlathuze Council & SAPS:
-      </p>
-
       <div style="background:#f8fafc; border:1px solid var(--border); border-radius:11px; padding:10px; margin-bottom:12px;">
         <div style="font-size:0.75rem; font-weight:800; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure or Safety Hotspot</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-          <input type="text" id="auditAssetInput" placeholder="Asset/Zone (e.g. H-Sec High Mast)" style="padding:7px 9px; font-size:0.8rem;" />
-          <input type="text" id="auditFailInput" placeholder="Incidents (e.g. 5x break-ins)" style="padding:7px 9px; font-size:0.8rem;" />
-          <input type="text" id="auditDownInput" placeholder="Duration (e.g. Dark 14 days)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditAssetInput" placeholder="Asset/Zone" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditFailInput" placeholder="Incidents" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditDownInput" placeholder="Duration" style="padding:7px 9px; font-size:0.8rem;" />
           <select id="auditPriorityInput" style="padding:7px 9px; font-size:0.8rem;">
             <option value="REPLACE">Priority: REPLACE</option>
             <option value="CRITICAL">Priority: CRITICAL</option>
             <option value="HIGH">Priority: HIGH</option>
           </select>
         </div>
-        <button class="btn btn-primary" style="padding:9px; font-size:0.8rem; margin-top:8px;" onclick="addAuditEntry()">
-          Add to Council Audit Log
-        </button>
+        <button class="btn btn-primary" style="padding:9px; font-size:0.8rem; margin-top:8px;" onclick="addAuditEntry()">Add to Council Audit Log</button>
       </div>
-
       <table>
-        <thead>
-          <tr>
-            <th>Asset / Hotspot</th>
-            <th>Incidents</th>
-            <th>Duration</th>
-            <th>Priority</th>
-            <th></th>
-          </tr>
-        </thead>
+        <thead><tr><th>Asset / Hotspot</th><th>Incidents</th><th>Duration</th><th>Priority</th><th></th></tr></thead>
         <tbody id="auditTableBody"></tbody>
       </table>
-
-      <button class="btn btn-outline" onclick="exportCouncilCSV()">
-        ⬇️ Export Official Municipal & SAPS Report (CSV)
-      </button>
+      <button class="btn btn-outline" onclick="exportCouncilCSV()">⬇️ Export Official Municipal & SAPS Report (CSV)</button>
     </div>
-
   </div>
 </div>
 
-<!-- Full-Screen Photo Lightbox -->
 <div id="photoZoomModal" class="photo-modal hidden" onclick="closePhotoZoom()">
-  <img id="zoomedImg" src="" alt="Full-screen Missing Person Photo" />
+  <img id="zoomedImg" src="" alt="Missing Person Photo" />
   <button type="button" onclick="closePhotoZoom()">✕ Close Photo</button>
 </div>
-
 <div class="toast" id="toastBox"></div>
-
 <script>
   const DB_HOST = "esk-gridwatch-default-rtdb.europe-west1.firebasedatabase.app";
   const DB_URL = "https://" + DB_HOST + "/wardData.json";
-  const ADMIN_PIN = "1234";
+  const COUNCILLOR_PIN = "1234";
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
-  let isAdminUnlocked = false;
+  let isCouncillorUnlocked = false;
   let selectedIssue = "Power Outage (Transformer)";
   let selectedCategory = "power";
   let uploadedMissingPhotoData = "";
+  let resUploadedPhotoData = "";
 
   let appState = {
-    banner: {
-      mode: "normal",
-      tag: "📢 Verified Ward & CPF Update",
-      text: "H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. CPF patrolling dark zones.",
-      time: "Updated today • Official Ward Command"
-    },
+    banner: { mode: "normal", tag: "📢 Verified Ward Councillor Update", text: "H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. CPF patrolling dark zones.", time: "Updated today • Office of the Ward Councillor" },
     missingPersons: [],
+    pendingMissing: [],
     clusters: [
-      {
-        id: 1,
-        section: "H-Section (eSikhawini)",
-        issue: "Power Outage (Transformer)",
-        category: "power",
-        count: 118,
-        landmark: "Transformer #4 / Clinic Rd",
-        status: "Crew Dispatched (ETA 15:00)",
-        updated: "12 mins ago"
-      },
-      {
-        id: 2,
-        section: "H-Section (eSikhawini)",
-        issue: "Housebreaking / Theft Alert",
-        category: "safety",
-        count: 9,
-        landmark: "Dark zone near Clinic Rd (Outage area)",
-        status: "CPF Patrollers Dispatched (ETA 22:00)",
-        updated: "18 mins ago"
-      },
-      {
-        id: 3,
-        section: "J-Section (eSikhawini)",
-        issue: "No Water (Taps Dry)",
-        category: "water",
-        count: 79,
-        landmark: "High-Lying Reservoir Zone",
-        status: "Valve Throttled (Opens 21:00)",
-        updated: "28 mins ago"
-      },
-      {
-        id: 4,
-        section: "KwaDlangezwa",
-        issue: "Flooded Bridge / Road Hazard",
-        category: "safety",
-        count: 25,
-        landmark: "Low-water crossing near Main Rd",
-        status: "SAPS / Disaster Mgmt Alerted",
-        updated: "45 mins ago"
-      }
+      { id: 1, section: "H-Section (eSikhawini)", issue: "Power Outage (Transformer)", category: "power", count: 118, landmark: "Transformer #4 / Clinic Rd", status: "Crew Dispatched (ETA 15:00)", updated: "12 mins ago" },
+      { id: 2, section: "H-Section (eSikhawini)", issue: "Housebreaking / Theft Alert", category: "safety", count: 9, landmark: "Dark zone near Clinic Rd", status: "CPF Patrollers Dispatched (ETA 22:00)", updated: "18 mins ago" },
+      { id: 3, section: "J-Section (eSikhawini)", issue: "No Water (Taps Dry)", category: "water", count: 79, landmark: "High-Lying Reservoir Zone", status: "Valve Throttled (Opens 21:00)", updated: "28 mins ago" },
+      { id: 4, section: "KwaDlangezwa", issue: "Flooded Bridge / Road Hazard", category: "safety", count: 25, landmark: "Low-water crossing near Main Rd", status: "eSikhaleni SAPS / Disaster Alerted", updated: "45 mins ago" }
     ],
     auditLogs: [
       { id: 101, asset: "H-Sec Transformer #4", failures: "4x in 60d", downtime: "142 hrs", priority: "REPLACE" },
-      { id: 102, asset: "H-Sec High-Mast Streetlights", failures: "Outage + 9 thefts", downtime: "21 days", priority: "CRITICAL" },
-      { id: 103, asset: "J-Sec 600mm Main Valve", failures: "Daily 06-20h", downtime: "420 hrs", priority: "CRITICAL" }
+      { id: 102, asset: "H-Sec High-Mast Streetlights", failures: "Outage + 9 thefts", downtime: "21 days", priority: "CRITICAL" }
     ]
   };
 
   function filterIssueTab(tabName, btnEl) {
     document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
     btnEl.classList.add("active");
-
-    document.getElementById("grid-utilities").classList.add("hidden");
-    document.getElementById("grid-safety").classList.add("hidden");
-    document.getElementById("grid-infra").classList.add("hidden");
-
+    ["utilities", "safety", "infra"].forEach(g => document.getElementById("grid-" + g).classList.add("hidden"));
     const activeGrid = document.getElementById("grid-" + tabName);
     activeGrid.classList.remove("hidden");
-
     const firstOption = activeGrid.querySelector(".issue-option");
     if (firstOption) firstOption.click();
+  }
+
+  function toggleResidentMissingForm() {
+    document.getElementById("residentMissingBox").classList.toggle("hidden");
+  }
+
+  function compressImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxWidth = 320;
+        const scale = maxWidth / img.width;
+        canvas.width = maxWidth;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function previewResMissingPhoto(event) {
+    if (!event.target.files[0]) return;
+    compressImageFile(event.target.files[0], url => {
+      resUploadedPhotoData = url;
+      showToast("📸 Photo attached");
+    });
   }
 
   function openPhotoZoomBySrc(src) {
@@ -659,103 +621,70 @@
         appState.clusters = Array.isArray(data.clusters) ? data.clusters : Object.values(data.clusters);
         appState.auditLogs = data.auditLogs ? (Array.isArray(data.auditLogs) ? data.auditLogs : Object.values(data.auditLogs)) : [];
         appState.missingPersons = data.missingPersons ? (Array.isArray(data.missingPersons) ? data.missingPersons : Object.values(data.missingPersons)) : [];
+        appState.pendingMissing = data.pendingMissing ? (Array.isArray(data.pendingMissing) ? data.pendingMissing : Object.values(data.pendingMissing)) : [];
         if (data.banner) appState.banner = data.banner;
 
-        // Auto-remove any Found Safe notices older than 24 hours
         const now = Date.now();
-        const beforeCount = appState.missingPersons.length;
-        appState.missingPersons = appState.missingPersons.filter(mp => {
-          if (mp.status === "found" && mp.foundAt && (now - mp.foundAt >= TWENTY_FOUR_HOURS_MS)) {
-            return false;
-          }
-          return true;
-        });
-
+        const before = appState.missingPersons.length;
+        appState.missingPersons = appState.missingPersons.filter(mp => !(mp.status === "found" && mp.foundAt && (now - mp.foundAt >= TWENTY_FOUR_HOURS_MS)));
         renderAll();
-        if (appState.missingPersons.length !== beforeCount) {
-          await saveToCloud();
-        }
+        if (appState.missingPersons.length !== before) await saveToCloud();
       } else {
         await saveToCloud();
         renderAll();
       }
-    } catch (err) {
-      console.error("Cloud sync error:", err);
+    } catch (e) {
       renderAll();
     }
   }
 
   async function saveToCloud() {
     try {
-      await fetch(DB_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(appState)
-      });
-    } catch (err) {
-      showToast("⚠️ Network slow — retrying sync...");
-    }
+      await fetch(DB_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appState) });
+    } catch (e) {}
   }
 
   function switchMode(mode) {
     const resView = document.getElementById("viewResident");
     const pinView = document.getElementById("viewPinLock");
     const admView = document.getElementById("viewAdmin");
-    const tabRes = document.getElementById("tabResident");
-    const tabAdm = document.getElementById("tabAdmin");
-
+    document.getElementById("tabResident").classList.toggle("active", mode === "resident");
+    document.getElementById("tabAdmin").classList.toggle("active", mode !== "resident");
     if (mode === "resident") {
-      resView.classList.remove("hidden");
-      pinView.classList.add("hidden");
-      admView.classList.add("hidden");
-      tabRes.classList.add("active");
-      tabAdm.classList.remove("active");
+      resView.classList.remove("hidden"); pinView.classList.add("hidden"); admView.classList.add("hidden");
     } else {
       resView.classList.add("hidden");
-      tabRes.classList.remove("active");
-      tabAdm.classList.add("active");
-
-      if (isAdminUnlocked) {
-        pinView.classList.add("hidden");
-        admView.classList.remove("hidden");
-      } else {
-        pinView.classList.remove("hidden");
-        admView.classList.add("hidden");
-      }
+      pinView.classList.toggle("hidden", isCouncillorUnlocked);
+      admView.classList.toggle("hidden", !isCouncillorUnlocked);
     }
     renderAll();
   }
 
   function unlockAdmin() {
-    const entered = document.getElementById("pinInput").value.trim();
-    if (entered === ADMIN_PIN) {
-      isAdminUnlocked = true;
+    if (document.getElementById("pinInput").value.trim() === COUNCILLOR_PIN) {
+      isCouncillorUnlocked = true;
       document.getElementById("pinInput").value = "";
       switchMode("admin");
-      showToast("🔓 Live Ward & CPF Command Unlocked");
+      showToast("🔓 Ward Councillor Dashboard Unlocked");
     } else {
-      showToast("❌ Incorrect PIN (Use 1234)");
+      showToast("❌ Incorrect Councillor PIN");
     }
   }
 
-  function selectIssue(issueName, type, element) {
+  function lockAdmin() {
+    isCouncillorUnlocked = false;
+    switchMode("admin");
+  }
+    function selectIssue(issueName, type, element) {
     selectedIssue = issueName;
     selectedCategory = type;
-    document.querySelectorAll(".issue-option").forEach(el => {
-      el.classList.remove("selected-power", "selected-water", "selected-safety");
-    });
-
-    if (type === "power" || type === "infra") element.classList.add("selected-power");
-    else if (type === "water") element.classList.add("selected-water");
-    else element.classList.add("selected-safety");
-
+    document.querySelectorAll(".issue-option").forEach(el => el.classList.remove("selected-power", "selected-water", "selected-safety"));
+    element.classList.add(type === "water" ? "selected-water" : (type === "safety" ? "selected-safety" : "selected-power"));
     const streetInput = document.getElementById("resStreet");
     const streetLabel = document.getElementById("resStreetLabel");
-
     if (issueName.includes("Domestic Violence")) {
       streetLabel.innerText = "3. General Area ONLY (⚠️ Do NOT enter names or house numbers)";
-      streetInput.placeholder = "e.g. Near H-Section Shop (Keep private info safe)";
-      showToast("🆘 Immediate help: Call GBV Helpline 0800 428 428 or SAPS 10111");
+      streetInput.placeholder = "e.g. Near H-Section Shop";
     } else {
       streetLabel.innerText = "3. Nearest Street / Landmark (Optional)";
       streetInput.placeholder = "e.g. Near H-Section Clinic or Mazibuko Rd";
@@ -763,406 +692,287 @@
   }
 
   async function submitResidentReport() {
-    const btn = document.getElementById("submitReportBtn");
-    btn.disabled = true;
-    btn.innerText = "Syncing live report...";
-
     const section = document.getElementById("resSection").value;
     const street = document.getElementById("resStreet").value.trim();
-
     const existing = appState.clusters.find(c => c.section === section && c.issue === selectedIssue);
     if (existing) {
       existing.count += 1;
       existing.updated = "Just now";
-      if (street && !selectedIssue.includes("Domestic Violence")) {
-        existing.landmark = street;
-      }
+      if (street && !selectedIssue.includes("Domestic Violence")) existing.landmark = street;
     } else {
-      let initialStatus = "Reported • Pending Triage";
-      if (selectedCategory === "safety") {
-        initialStatus = "🚨 Urgent CPF / SAPS Alert";
-      } else if (selectedCategory === "infra") {
-        initialStatus = "💡 Municipal Electrical / Roads Pending";
-      }
-
+      let st = "Reported • Pending Triage";
+      if (selectedCategory === "safety") st = "🚨 Urgent CPF / eSikhaleni SAPS Alert";
+      else if (selectedCategory === "infra") st = "💡 Municipal Electrical / Roads Pending";
       appState.clusters.unshift({
-        id: Date.now(),
-        section: section,
-        issue: selectedIssue,
-        category: selectedCategory,
-        count: 1,
-        landmark: selectedIssue.includes("Domestic Violence")
-          ? "Confidential Zone Alert (SAPS/GBV)"
-          : (street || "Section-wide report"),
-        status: initialStatus,
-        updated: "Just now"
+        id: Date.now(), section, issue: selectedIssue, category: selectedCategory, count: 1,
+        landmark: selectedIssue.includes("Domestic Violence") ? "Confidential Zone Alert" : (street || "Section-wide report"),
+        status: st, updated: "Just now"
       });
     }
-
     document.getElementById("resStreet").value = "";
     renderAll();
     await saveToCloud();
+    showToast("✅ Live Report Synced!");
+  }
 
-    btn.disabled = false;
-    btn.innerText = "Submit Verified Report";
-    showToast("✅ Live Report Synced to All Ward Phones!");
+  async function submitResidentMissingRequest() {
+    const nameAge = document.getElementById("resMpName").value.trim();
+    const lastSeen = document.getElementById("resMpSeen").value.trim();
+    const clothing = document.getElementById("resMpClothes").value.trim();
+    const familyContact = document.getElementById("resMpFamily").value.trim();
+    if (!nameAge || !lastSeen || !familyContact) {
+      showToast("⚠️ Fill Name, Last Seen & Family Contact");
+      return;
+    }
+    appState.pendingMissing.unshift({
+      id: Date.now(), nameAge, lastSeen, clothing, familyName: familyContact, contact: familyContact,
+      photo: resUploadedPhotoData || "", submittedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+    resUploadedPhotoData = "";
+    ["resMpPhoto", "resMpName", "resMpSeen", "resMpClothes", "resMpFamily"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("residentMissingBox").classList.add("hidden");
+    await saveToCloud();
+    showToast("✅ Sent to Ward Councillor for verification!");
+  }
+
+  async function approvePendingMissing(id) {
+    const req = appState.pendingMissing.find(r => r.id === id);
+    if (!req) return;
+    appState.missingPersons.unshift({
+      id: Date.now(), nameAge: req.nameAge, lastSeen: req.lastSeen, clothing: req.clothing,
+      familyName: req.familyName, contact: req.contact, photo: req.photo || "",
+      verifiedBy: "Ward Councillor", status: "missing", foundAt: null
+    });
+    appState.pendingMissing = appState.pendingMissing.filter(r => r.id !== id);
+    renderAll();
+    await saveToCloud();
+    showToast("✅ Verified & Published Live!");
+  }
+
+  async function rejectPendingMissing(id) {
+    appState.pendingMissing = appState.pendingMissing.filter(r => r.id !== id);
+    renderAll();
+    await saveToCloud();
+    showToast("🗑️ Request dismissed");
   }
 
   function previewMissingPhoto(event) {
-    const file = event.target.files[0];
-    const previewImg = document.getElementById("mpPhotoPreview");
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const maxWidth = 320;
-        const scale = maxWidth / img.width;
-        canvas.width = maxWidth;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        uploadedMissingPhotoData = canvas.toDataURL("image/jpeg", 0.75);
-        previewImg.src = uploadedMissingPhotoData;
-        previewImg.classList.remove("hidden");
-        showToast("📸 Photo compressed & ready for live broadcast");
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    if (!event.target.files[0]) return;
+    compressImageFile(event.target.files[0], url => {
+      uploadedMissingPhotoData = url;
+      const img = document.getElementById("mpPhotoPreview");
+      img.src = url;
+      img.classList.remove("hidden");
+    });
   }
 
   async function publishMissingPersonAlert() {
     const nameAge = document.getElementById("mpNameAge").value.trim();
     const lastSeen = document.getElementById("mpLastSeen").value.trim();
     const clothing = document.getElementById("mpClothing").value.trim();
-    const contact = document.getElementById("mpContact").value.trim() || "10111";
-
+    const familyName = document.getElementById("mpFamilyName").value.trim() || "Family";
+    const contact = document.getElementById("mpContact").value.trim() || "035 796 8027";
     if (!nameAge || !lastSeen) {
-      showToast("⚠️ Please enter Name/Age and Last Seen Location first");
+      showToast("⚠️ Enter Name & Last Seen Location");
       return;
     }
-
-    const newPerson = {
-      id: Date.now(),
-      nameAge: nameAge,
-      lastSeen: lastSeen,
-      clothing: clothing,
-      contact: contact,
-      photo: uploadedMissingPhotoData || "",
-      status: "missing",
-      foundAt: null
-    };
-
-    appState.missingPersons.unshift(newPerson);
-
-    // Reset form fields for the next entry
+    appState.missingPersons.unshift({
+      id: Date.now(), nameAge, lastSeen, clothing, familyName, contact,
+      photo: uploadedMissingPhotoData || "", verifiedBy: "Ward Councillor", status: "missing", foundAt: null
+    });
     uploadedMissingPhotoData = "";
     document.getElementById("mpPhotoPreview").classList.add("hidden");
-    document.getElementById("mpPhotoInput").value = "";
-    document.getElementById("mpNameAge").value = "";
-    document.getElementById("mpLastSeen").value = "";
-    document.getElementById("mpClothing").value = "";
-    document.getElementById("mpContact").value = "";
-
+    ["mpPhotoInput", "mpNameAge", "mpLastSeen", "mpClothing", "mpFamilyName", "mpContact"].forEach(id => document.getElementById(id).value = "");
     renderAll();
     await saveToCloud();
-
-    const summaryText = `MISSING: ${nameAge}\nLast Seen: ${lastSeen}${clothing ? `\nDescription: ${clothing}` : ""}\nVerified Contact: ${contact}`;
-    const liveUrl = window.location.href;
-    const waMessage = `*🚨 VERIFIED MISSING PERSON ALERT (WARD / CPF)*\n${summaryText}\n\n_View photo & live ward status:_\n${liveUrl}`;
-
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(waMessage);
+      navigator.clipboard.writeText(`*🚨 VERIFIED MISSING PERSON (WARD COUNCILLOR)*\nMISSING: ${nameAge}\nLast Seen: ${lastSeen}\nContact ${familyName}: ${contact} or eSikhaleni SAPS: 035 796 8027\n${window.location.href}`);
     }
-    showToast("🚨 Missing Alert Added & Copied for WhatsApp!");
+    showToast("🚨 Missing Alert Published & Copied!");
   }
 
   async function markSpecificPersonFound(id) {
-    const person = appState.missingPersons.find(p => p.id === id);
-    if (!person) return;
-
-    person.status = "found";
-    person.foundAt = Date.now();
-    person.photo = ""; // Immediately wipe photo for privacy
-
+    const p = appState.missingPersons.find(x => x.id === id);
+    if (!p) return;
+    p.status = "found";
+    p.foundAt = Date.now();
+    p.photo = "";
     renderAll();
     await saveToCloud();
-
-    const foundText = `STAND DOWN: ${person.nameAge} has been FOUND SAFE. Thank you to all residents, CPF patrollers, and SAPS.`;
-    const waMessage = `*✅ MISSING PERSON UPDATE: FOUND SAFE*\n${foundText}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(waMessage);
-    }
-    showToast(`✅ ${person.nameAge} marked Found Safe (Auto-clears in 24h)!`);
+    showToast(`✅ ${p.nameAge} marked Found Safe (Auto-clears in 24h)`);
   }
 
   async function removeMissingEntry(id) {
-    appState.missingPersons = appState.missingPersons.filter(p => p.id !== id);
+    appState.missingPersons = appState.missingPersons.filter(x => x.id !== id);
     renderAll();
     await saveToCloud();
-    showToast("🗑️ Notice removed from screen");
   }
 
   async function clearTopBanner() {
-    appState.banner = {
-      mode: "hidden",
-      tag: "",
-      text: "",
-      time: ""
-    };
-
+    appState.banner = { mode: "hidden", tag: "", text: "", time: "" };
     renderBanner();
     await saveToCloud();
-    showToast("🗑️ General Notice Banner Cleared!");
+    showToast("🗑️ Banner Cleared!");
   }
 
   async function updateClusterStatus(id) {
     const item = appState.clusters.find(c => c.id === id);
-    const selectEl = document.getElementById(`status-select-${id}`);
-    const timeEl = document.getElementById(`status-time-${id}`);
-
-    if (item && selectEl && timeEl) {
-      const baseStatus = selectEl.value;
-      const chosenTime = timeEl.value || "11:00";
-
-      if (baseStatus === "Crew Dispatched") {
-        item.status = `Crew Dispatched (ETA ${chosenTime})`;
-      } else if (baseStatus === "Valve Throttled") {
-        item.status = `Valve Throttled (Opens ${chosenTime})`;
-      } else if (baseStatus === "CPF Patrollers Dispatched") {
-        item.status = `CPF Patrollers Dispatched (ETA ${chosenTime})`;
-      } else {
-        item.status = baseStatus;
-      }
-
-      item.updated = "Just now";
-      renderAll();
-      await saveToCloud();
-      showToast("✅ Live Status Updated for All Residents!");
-    }
+    const val = document.getElementById(`status-select-${id}`).value;
+    const t = document.getElementById(`status-time-${id}`).value || "11:00";
+    if (!item) return;
+    item.status = (val === "Crew Dispatched" || val === "CPF Patrollers Dispatched") ? `${val} (ETA ${t})` : (val === "Valve Throttled" ? `Valve Throttled (Opens ${t})` : val);
+    item.updated = "Just now";
+    renderAll();
+    await saveToCloud();
   }
 
   async function promoteClusterToAudit(id) {
     const item = appState.clusters.find(c => c.id === id);
     if (!item) return;
-
-    const isSafety = item.category === "safety";
-    appState.auditLogs.unshift({
-      id: Date.now(),
-      asset: `${item.section} — ${item.issue}`,
-      failures: `${item.count} ward reports`,
-      downtime: "Active / Ongoing",
-      priority: isSafety || item.count >= 50 ? "CRITICAL" : "HIGH"
-    });
-
+    appState.auditLogs.unshift({ id: Date.now(), asset: `${item.section} — ${item.issue}`, failures: `${item.count} reports`, downtime: "Ongoing", priority: item.category === "safety" ? "CRITICAL" : "HIGH" });
     renderAuditTable();
     await saveToCloud();
-    showToast(isSafety ? "🚨 Saved to SAPS & CPF Hotspot Audit!" : "📊 Saved to Municipal Council Audit!");
+    showToast("📊 Added to Audit Log!");
   }
 
   async function addAuditEntry() {
     const asset = document.getElementById("auditAssetInput").value.trim();
-    const failures = document.getElementById("auditFailInput").value.trim() || "1x logged";
-    const downtime = document.getElementById("auditDownInput").value.trim() || "TBD";
-    const priority = document.getElementById("auditPriorityInput").value;
-
-    if (!asset) {
-      showToast("⚠️ Please enter an Asset or Hotspot name first");
-      return;
-    }
-
-    appState.auditLogs.unshift({ id: Date.now(), asset, failures, downtime, priority });
-    document.getElementById("auditAssetInput").value = "";
-    document.getElementById("auditFailInput").value = "";
-    document.getElementById("auditDownInput").value = "";
-
+    if (!asset) return;
+    appState.auditLogs.unshift({
+      id: Date.now(), asset, failures: document.getElementById("auditFailInput").value.trim() || "1x",
+      downtime: document.getElementById("auditDownInput").value.trim() || "TBD", priority: document.getElementById("auditPriorityInput").value
+    });
+    ["auditAssetInput", "auditFailInput", "auditDownInput"].forEach(id => document.getElementById(id).value = "");
     renderAuditTable();
     await saveToCloud();
-    showToast("✅ Saved to Cloud Audit Table");
   }
 
   async function removeAuditEntry(id) {
     appState.auditLogs = appState.auditLogs.filter(a => a.id !== id);
     renderAuditTable();
     await saveToCloud();
-    showToast("🗑️ Audit entry removed");
   }
-
-  function renderMissingPersons() {
+    function renderMissingPersons() {
     const resFeed = document.getElementById("missingPersonsFeed");
     const admList = document.getElementById("adminMissingList");
-    if (!resFeed || !admList) return;
-
+    const pendingCard = document.getElementById("pendingMissingCard");
+    const pendingList = document.getElementById("pendingMissingList");
     resFeed.innerHTML = "";
     admList.innerHTML = "";
 
-    const now = Date.now();
+    if (appState.pendingMissing.length > 0) {
+      pendingCard.classList.remove("hidden");
+      document.getElementById("pendingMissingCount").innerText = appState.pendingMissing.length + " Pending";
+      pendingList.innerHTML = appState.pendingMissing.map(req =>
+        '<div style="background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px; margin-bottom:8px;">' +
+          '<div style="font-weight:800; font-size:0.85rem; color:#92400e;">' + req.nameAge + ' (' + req.submittedAt + ')</div>' +
+          '<div style="font-size:0.76rem; margin-top:3px;"><strong>Last Seen:</strong> ' + req.lastSeen + ' • <strong>Contact:</strong> ' + req.contact + '</div>' +
+          '<div style="display:flex; gap:6px; margin-top:8px;">' +
+            '<button onclick="approvePendingMissing(' + req.id + ')" style="flex:1; background:#16a34a; color:#fff; border:none; padding:7px; border-radius:8px; font-weight:800; font-size:0.76rem; cursor:pointer;">✅ Verify & Publish</button>' +
+            '<button onclick="rejectPendingMissing(' + req.id + ')" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:7px 10px; border-radius:8px; font-size:0.76rem; cursor:pointer;">✕</button>' +
+          '</div>' +
+        '</div>'
+      ).join("");
+    } else {
+      pendingCard.classList.add("hidden");
+    }
 
+    const now = Date.now();
     appState.missingPersons.forEach(mp => {
       if (mp.status === "missing") {
-        const cleanPhone = (mp.contact || "10111").replace(/[^0-9+]/g, "");
-        const photoHtml = mp.photo
-          ? `<div style="position:relative; flex-shrink:0;">
-               <img src="${mp.photo}" alt="${mp.nameAge}" onclick="openPhotoZoomBySrc(this.src)" style="width:86px; height:104px; object-fit:cover; border-radius:10px; border:2px solid #dc2626; cursor:zoom-in;" />
-               <span style="display:block; text-align:center; font-size:0.62rem; font-weight:800; color:#dc2626; margin-top:2px;">🔍 Tap to zoom</span>
-             </div>`
-          : "";
+        const cleanPhone = (mp.contact || "0357968027").replace(/[^0-9+]/g, "");
+        const familyLabel = mp.familyName && mp.familyName !== mp.contact ? (mp.familyName + ": " + mp.contact) : mp.contact;
+        const photoHtml = mp.photo ? '<img src="' + mp.photo + '" onclick="openPhotoZoomBySrc(this.src)" style="width:84px; height:100px; object-fit:cover; border-radius:10px; border:2px solid #dc2626; cursor:zoom-in; flex-shrink:0;" />' : "";
+        const clothHtml = mp.clothing ? '<p style="color:#7f1d1d; font-size:0.82rem; margin:2px 0 0;"><strong>Clothing:</strong> ' + mp.clothing + '</p>' : "";
 
-        resFeed.innerHTML += `
-          <div class="official-banner" style="background:#fef2f2; border-color:#fecaca; border-left-color:#dc2626;">
-            <div class="tag" style="color:#dc2626;">🚨 VERIFIED MISSING PERSON ALERT</div>
-            <div style="display:flex; gap:12px; align-items:flex-start; margin-top:6px;">
-              ${photoHtml}
-              <div style="flex:1;">
-                <p style="color:#7f1d1d; font-weight:700; margin-top:0;">MISSING: ${mp.nameAge}</p>
-                <p style="color:#7f1d1d; font-size:0.82rem; margin-top:3px;"><strong>Last Seen:</strong> ${mp.lastSeen}</p>
-                ${mp.clothing ? `<p style="color:#7f1d1d; font-size:0.82rem; margin-top:2px;"><strong>Description:</strong> ${mp.clothing}</p>` : ""}
-                <div style="margin-top:8px;">
-                  <a href="tel:${cleanPhone}" style="display:inline-block; background:#dc2626; color:#fff; text-decoration:none; padding:7px 12px; border-radius:9px; font-size:0.78rem; font-weight:800;">
-                    📞 Spotted? Call ${mp.contact || "10111"}
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="time">URGENT • Verified by Ward Councillor & CPF</div>
-          </div>
-        `;
+        resFeed.innerHTML +=
+          '<div class="missing-banner">' +
+            '<div class="tag" style="color:#dc2626; font-weight:800; font-size:0.74rem; text-transform:uppercase;">🚨 VERIFIED MISSING PERSON ALERT</div>' +
+            '<div style="display:flex; gap:12px; align-items:flex-start; margin-top:6px;">' +
+              photoHtml +
+              '<div style="flex:1;">' +
+                '<h3 style="color:#991b1b; font-size:1.05rem; font-weight:800; margin:0 0 3px;">MISSING: ' + mp.nameAge + '</h3>' +
+                '<p style="color:#7f1d1d; font-size:0.84rem; margin:0;"><strong>Last Seen:</strong> ' + mp.lastSeen + '</p>' +
+                clothHtml +
+                '<p style="color:#7f1d1d; font-size:0.84rem; margin:4px 0 0;"><strong>If found, contact:</strong> ' + familyLabel + '</p>' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+                  '<a href="tel:' + cleanPhone + '" style="background:#dc2626; color:#fff; text-decoration:none; padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.78rem;">📞 Call Family (' + mp.contact + ')</a>' +
+                  '<a href="tel:0357968027" style="background:#0f172a; color:#fff; text-decoration:none; padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.78rem;">🚓 SAPS (035 796 8027)</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="font-size:0.7rem; color:#991b1b; margin-top:8px; font-weight:700;">Verified by Ward Councillor</div>' +
+          '</div>';
 
-        admList.innerHTML += `
-          <div style="background:#fff; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:10px; padding:10px; margin-bottom:8px;">
-            <div style="font-weight:800; font-size:0.85rem; color:#991b1b;">🚨 ACTIVE: ${mp.nameAge}</div>
-            <div style="font-size:0.76rem; color:var(--muted); margin:3px 0 8px;">Last seen: ${mp.lastSeen}</div>
-            <button class="btn" style="background:var(--success); color:#fff; padding:8px; font-size:0.8rem; margin-top:0;" onclick="markSpecificPersonFound(${mp.id})">
-              ✅ Mark ${mp.nameAge} Found Safe (Auto-clears in 24h)
-            </button>
-          </div>
-        `;
+        admList.innerHTML +=
+          '<div style="background:#fff; border:1px solid #fca5a5; border-radius:10px; padding:10px; margin-bottom:8px;">' +
+            '<div style="font-weight:800; color:#991b1b; font-size:0.85rem;">🚨 ACTIVE: ' + mp.nameAge + '</div>' +
+            '<button class="btn" style="background:#16a34a; color:#fff; padding:8px; font-size:0.78rem; margin-top:6px;" onclick="markSpecificPersonFound(' + mp.id + ')">✅ Mark Found Safe (Auto-clears in 24h)</button>' +
+          '</div>';
       } else if (mp.status === "found") {
-        const hrsLeft = mp.foundAt ? Math.max(1, Math.ceil((TWENTY_FOUR_HOURS_MS - (now - mp.foundAt)) / (1000 * 60 * 60))) : 24;
+        const hrsLeft = mp.foundAt ? Math.max(1, Math.ceil((TWENTY_FOUR_HOURS_MS - (now - mp.foundAt)) / 3600000)) : 24;
+        resFeed.innerHTML +=
+          '<div class="found-banner">' +
+            '<div style="color:#15803d; font-weight:800; font-size:0.74rem;">✅ FOUND SAFE</div>' +
+            '<h3 style="color:#166534; font-size:1rem; font-weight:800; margin:3px 0;">STAND DOWN: ' + mp.nameAge + ' has been FOUND SAFE. Thank you to all residents &amp; eSikhaleni SAPS.</h3>' +
+            '<div style="font-size:0.7rem; color:#15803d; margin-top:4px; font-weight:700;">Photo wiped • Auto-removes in ~' + hrsLeft + 'h</div>' +
+          '</div>';
 
-        resFeed.innerHTML += `
-          <div class="official-banner" style="background:#f0fdf4; border-color:#bbf7d0; border-left-color:#16a34a;">
-            <div class="tag" style="color:#16a34a;">✅ MISSING PERSON UPDATE: FOUND SAFE</div>
-            <p style="color:#14532d; font-weight:600; margin-top:4px;">STAND DOWN: ${mp.nameAge} has been FOUND SAFE. Thank you to all residents, CPF patrollers, and SAPS.</p>
-            <div class="time">Photo wiped for privacy • Auto-removes in ~${hrsLeft}h</div>
-          </div>
-        `;
-
-        admList.innerHTML += `
-          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #16a34a; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div>
-              <div style="font-weight:800; font-size:0.82rem; color:#15803d;">✅ FOUND SAFE: ${mp.nameAge}</div>
-              <div style="font-size:0.72rem; color:#166534;">Auto-clears in ~${hrsLeft} hrs</div>
-            </div>
-            <button onclick="removeMissingEntry(${mp.id})" style="background:#fff; border:1px solid #bbf7d0; color:#15803d; padding:6px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">
-              🗑️ Dismiss Now
-            </button>
-          </div>
-        `;
+        admList.innerHTML +=
+          '<div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">' +
+            '<span style="font-size:0.82rem; font-weight:800; color:#166534;">✅ FOUND: ' + mp.nameAge + ' (~' + hrsLeft + 'h left)</span>' +
+            '<button onclick="removeMissingEntry(' + mp.id + ')" style="border:none; background:#dcfce7; padding:5px 9px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">🗑️ Dismiss</button>' +
+          '</div>';
       }
     });
   }
 
   function renderBanner() {
     const b = appState.banner;
-    const bannerBox = document.getElementById("officialBannerBox");
-    const bannerTag = document.getElementById("liveBannerTag");
-    const bannerText = document.getElementById("liveBannerText");
-
-    if (b.mode === "hidden" || !b.text) {
-      bannerBox.classList.add("hidden");
-      return;
-    }
-
-    bannerBox.classList.remove("hidden");
-    bannerTag.innerText = b.tag;
-    bannerText.innerText = b.text;
+    const box = document.getElementById("officialBannerBox");
+    if (b.mode === "hidden" || !b.text) { box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    document.getElementById("liveBannerTag").innerText = b.tag;
+    document.getElementById("liveBannerText").innerText = b.text;
     document.getElementById("liveBannerTime").innerText = b.time;
-
-    bannerBox.style.background = "#eff6ff";
-    bannerBox.style.borderColor = "#bfdbfe";
-    bannerBox.style.borderLeftColor = "#0284c7";
-    bannerTag.style.color = "#0284c7";
-    bannerText.style.color = "#1e3a8a";
-    bannerText.style.fontWeight = "400";
   }
 
   function renderAuditTable() {
     const tbody = document.getElementById("auditTableBody");
     if (!tbody) return;
-    tbody.innerHTML = "";
-
-    appState.auditLogs.forEach(row => {
-      tbody.innerHTML += `
-        <tr>
-          <td><strong>${row.asset}</strong></td>
-          <td>${row.failures}</td>
-          <td>${row.downtime}</td>
-          <td><span class="badge-crit">${row.priority}</span></td>
-          <td style="text-align:right;">
-            <button onclick="removeAuditEntry(${row.id})" style="border:none; background:none; color:var(--muted); cursor:pointer; font-weight:700;" title="Remove row">✕</button>
-          </td>
-        </tr>
-      `;
-    });
+    tbody.innerHTML = appState.auditLogs.map(r =>
+      '<tr>' +
+        '<td><strong>' + r.asset + '</strong></td>' +
+        '<td>' + r.failures + '</td>' +
+        '<td>' + r.downtime + '</td>' +
+        '<td><span class="badge-crit">' + r.priority + '</span></td>' +
+        '<td><button onclick="removeAuditEntry(' + r.id + ')" style="border:none; background:none; cursor:pointer;">✕</button></td>' +
+      '</tr>'
+    ).join("");
   }
-
   function exportCouncilCSV() {
     const today = new Date().toISOString().slice(0, 10);
-    let csv = "eSIKHALENI GRIDWATCH - OFFICIAL MUNICIPAL & SAPS EVIDENCE REPORT\n";
-    csv += `Generated Date,${today}\n\n`;
-
-    csv += "SECTION 1: CAPITAL BUDGET & SAFETY HOTSPOT AUDIT\n";
-    csv += "Asset / Hotspot,Incidents,Duration,Priority\n";
-    appState.auditLogs.forEach(r => {
-      csv += `"${r.asset}","${r.failures}","${r.downtime}","${r.priority}"\n`;
-    });
-
-    csv += "\nSECTION 2: ACTIVE WARD UTILITY & SAFETY ALERTS\n";
-    csv += "Section,Category,Issue Type,Resident Reports,Landmark,Current Status,Last Updated\n";
-    appState.clusters.forEach(c => {
-      csv += `"${c.section}","${c.category}","${c.issue}",${c.count},"${c.landmark}","${c.status}","${c.updated}"\n`;
-    });
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
+    let csv = "eSIKHALENI GRIDWATCH REPORT\nAsset,Incidents,Duration,Priority\n";
+    appState.auditLogs.forEach(r => { csv += '"' + r.asset + '","' + r.failures + '","' + r.downtime + '","' + r.priority + '"\n'; });
     const link = document.createElement("a");
-    link.href = url;
-    link.download = `eSikhaleni-Ward-Report-${today}.csv`;
-    document.body.appendChild(link);
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "eSikhaleni-Report-" + today + ".csv";
     link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    showToast("📄 Downloaded eSikhaleni-Ward-Report-" + today + ".csv!");
   }
 
   async function publishAndCopyWhatsApp() {
     let text = document.getElementById("adminNoticeInput").value.trim();
-
     if (!text) {
-      text = appState.clusters.map(c => `• ${c.section}: ${c.issue} (${c.count} reports) — ${c.status}`).join("\n");
+      text = appState.clusters.map(c => "• " + c.section + ": " + c.issue + " (" + c.count + ") — " + c.status).join("\n");
     } else {
-      appState.banner = {
-        mode: "normal",
-        tag: "📢 Verified Ward & CPF Update",
-        text: text,
-        time: "Updated just now • Official Ward & CPF Command"
-      };
+      appState.banner = { mode: "normal", tag: "📢 Verified Ward Councillor Update", text: text, time: "Updated just now • Office of the Ward Councillor" };
       renderBanner();
       await saveToCloud();
     }
-
-    const liveUrl = window.location.href;
-    const waMessage = `*📢 OFFICIAL WARD & CPF UPDATE*\n${text}\n\n_Log a utility fault or safety alert in 5 secs:_\n${liveUrl}`;
-
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(waMessage);
+      navigator.clipboard.writeText("*📢 WARD COUNCILLOR UPDATE*\n" + text + "\n" + window.location.href);
     }
-    showToast("📋 Live Update Synced & Copied for WhatsApp!");
+    showToast("📋 Published & Copied for WhatsApp!");
   }
 
   function renderAll() {
@@ -1172,88 +982,46 @@
     const admList = document.getElementById("adminClusterList");
     resList.innerHTML = "";
     admList.innerHTML = "";
-
-    let totalReports = 0;
+    let total = 0;
 
     appState.clusters.forEach(c => {
-      totalReports += c.count;
-
-      const timeMatch = c.status.match(/(\d{2}:\d{2})/);
-      const currentTime = timeMatch ? timeMatch[1] : "11:00";
+      total += c.count;
+      const tMatch = c.status.match(/(\d{2}:\d{2})/);
+      const curTime = tMatch ? tMatch[1] : "11:00";
       const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve");
       const isSafety = c.category === "safety";
-      const isInfra = c.category === "infra";
+      const border = isSafety ? "border-left:4px solid var(--danger); background:#fffafa;" : (c.category === "infra" ? "border-left:4px solid var(--power);" : "");
+      const auditLbl = isSafety ? "🚨 Log to SAPS & CPF Audit" : "📊 Log to Municipal Council Audit";
 
-      let borderStyle = "";
-      let badgeStyle = "background:#eff6ff; color:var(--accent);";
-      if (isSafety) {
-        borderStyle = "border-left: 4px solid var(--danger); background: #fffafa;";
-        badgeStyle = "background:#fee2e2; color:#b91c1c;";
-      } else if (isInfra) {
-        borderStyle = "border-left: 4px solid var(--power); background: #fffdf5;";
-        badgeStyle = "background:#fef3c7; color:#92400e;";
-      } else if (c.status.includes("Restored") || c.status.includes("Safe")) {
-        badgeStyle = "background:#dcfce7; color:#15803d;";
-      }
+      resList.innerHTML +=
+        '<div class="cluster-item" style="' + border + '">' +
+          '<div class="cluster-header"><div class="cluster-title">' + c.section + ' — ' + c.issue + '</div><span class="count-pill">' + c.count + ' reports</span></div>' +
+          '<div class="cluster-meta">📍 ' + c.landmark + ' • ' + c.updated + '</div>' +
+          '<span class="status-badge">' + c.status + '</span>' +
+        '</div>';
 
-      const auditBtnLabel = isSafety
-        ? "🚨 Log to SAPS & CPF Audit"
-        : "📊 Log to Municipal Council Audit";
-
-      resList.innerHTML += `
-        <div class="cluster-item" style="${borderStyle}">
-          <div class="cluster-header">
-            <div class="cluster-title">${c.section} — ${c.issue}</div>
-            <span class="count-pill">${c.count} reports</span>
-          </div>
-          <div class="cluster-meta">📍 ${c.landmark} • Updated ${c.updated}</div>
-          <span class="status-badge" style="${badgeStyle}">${c.status}</span>
-        </div>
-      `;
-
-      admList.innerHTML += `
-        <div class="cluster-item" style="${borderStyle}">
-          <div class="cluster-header">
-            <div class="cluster-title">${c.section}</div>
-            <span class="count-pill">${c.count} grouped</span>
-          </div>
-          <div class="cluster-meta"><strong>${c.issue}</strong> • 📍 ${c.landmark}</div>
-          <div class="status-row">
-            <select id="status-select-${c.id}" class="status-select" style="flex: 1;" onchange="updateClusterStatus(${c.id})">
-              <optgroup label="Municipal Utility & Infrastructure">
-                <option value="Reported • Pending Triage" ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
-                <option value="💡 Municipal Electrical / Roads Pending" ${c.status.includes('Municipal Electrical') ? 'selected' : ''}>💡 Municipal Electrical / Roads Pending</option>
-                <option value="Ticket #UMH-8841 Logged" ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
-                <option value="Crew Dispatched" ${c.status.includes('Crew Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA)</option>
-                <option value="Valve Throttled" ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens)</option>
-                <option value="✅ Power / Water Restored" ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
-              </optgroup>
-              <optgroup label="CPF, SAPS & Safety Response">
-                <option value="🚨 Urgent CPF / SAPS Alert" ${c.status.includes('Urgent CPF') ? 'selected' : ''}>🚨 Urgent CPF / SAPS Alert</option>
-                <option value="CPF Patrollers Dispatched" ${c.status.includes('CPF Patrollers') ? 'selected' : ''}>CPF Patrollers Dispatched (ETA)</option>
-                <option value="SAPS / Disaster Mgmt Alerted" ${c.status.includes('SAPS / Disaster') ? 'selected' : ''}>SAPS / Disaster Mgmt Alerted</option>
-                <option value="🛡️ Hazard Cleared / Area Safe" ${c.status.includes('Area Safe') ? 'selected' : ''}>🛡️ Hazard Cleared / Area Safe</option>
-              </optgroup>
-            </select>
-            <input
-              type="time"
-              id="status-time-${c.id}"
-              class="status-select"
-              style="width: 105px; ${usesTime ? '' : 'opacity: 0.45;'}"
-              value="${currentTime}"
-              ${usesTime ? '' : 'disabled'}
-              onchange="updateClusterStatus(${c.id})"
-              title="Set ETA / Valve Time"
-            />
-          </div>
-          <button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(${c.id})">
-            ${auditBtnLabel}
-          </button>
-        </div>
-      `;
+      admList.innerHTML +=
+        '<div class="cluster-item" style="' + border + '">' +
+          '<div class="cluster-header"><div class="cluster-title">' + c.section + '</div><span class="count-pill">' + c.count + ' grouped</span></div>' +
+          '<div class="cluster-meta"><strong>' + c.issue + '</strong> • 📍 ' + c.landmark + '</div>' +
+          '<div class="status-row">' +
+            '<select id="status-select-' + c.id + '" class="status-select" style="flex:1;" onchange="updateClusterStatus(' + c.id + ')">' +
+              '<option value="Reported • Pending Triage" ' + (c.status.includes("Reported") ? "selected" : "") + '>Reported • Pending Triage</option>' +
+              '<option value="💡 Municipal Electrical / Roads Pending" ' + (c.status.includes("Municipal") ? "selected" : "") + '>💡 Municipal Pending</option>' +
+              '<option value="Crew Dispatched" ' + (c.status.includes("Crew") ? "selected" : "") + '>Crew Dispatched (ETA)</option>' +
+              '<option value="Valve Throttled" ' + (c.status.includes("Valve") ? "selected" : "") + '>Valve Throttled (Opens)</option>' +
+              '<option value="✅ Power / Water Restored" ' + (c.status.includes("Restored") ? "selected" : "") + '>✅ Restored</option>' +
+              '<option value="🚨 Urgent CPF / eSikhaleni SAPS Alert" ' + (c.status.includes("Urgent") ? "selected" : "") + '>🚨 Urgent SAPS/CPF Alert</option>' +
+              '<option value="CPF Patrollers Dispatched" ' + (c.status.includes("CPF Patrollers") ? "selected" : "") + '>CPF Patrollers (ETA)</option>' +
+              '<option value="🛡️ Hazard Cleared / Area Safe" ' + (c.status.includes("Safe") ? "selected" : "") + '>🛡️ Area Safe</option>' +
+            '</select>' +
+            '<input type="time" id="status-time-' + c.id + '" class="status-select" style="width:100px;" value="' + curTime + '" ' + (usesTime ? "" : "disabled") + ' onchange="updateClusterStatus(' + c.id + ')" />' +
+          '</div>' +
+          '<button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(' + c.id + ')">' + auditLbl + '</button>' +
+        '</div>';
     });
 
-    document.getElementById("kpiTotalReports").innerText = totalReports;
+    document.getElementById("kpiTotalReports").innerText = total;
     document.getElementById("kpiActiveClusters").innerText = appState.clusters.length;
     renderAuditTable();
   }
@@ -1268,6 +1036,5 @@
   syncFromCloud();
   setInterval(syncFromCloud, 6000);
 </script>
-
 </body>
 </html>
