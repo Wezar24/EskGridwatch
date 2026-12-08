@@ -130,7 +130,7 @@
     .issue-option .lbl { font-size: 0.8rem; font-weight: 700; display: block; }
     .issue-option.selected-power { border-color: var(--power); background: var(--power-bg); color: #92400e; }
     .issue-option.selected-water { border-color: var(--water); background: var(--water-bg); color: #075985; }
-
+    .issue-option.selected-safety { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
     /* Buttons */
     .btn {
       width: 100%;
@@ -227,20 +227,30 @@
 <div class="container">
 
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
-  <div id="viewResident">
+   <div id="viewResident">
 
-    <!-- Verified Update from Councillor -->
-    <div class="official-banner">
-      <div class="tag">📢 Verified Ward Update</div>
-      <p id="liveBannerText">H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. Night water valve opening scheduled for 21:00.</p>
+    <!-- 1-Tap Emergency Helplines (SAPS & GBV) -->
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;">
+      <a href="tel:10111" style="background:#dc2626; color:#fff; text-decoration:none; padding:10px; border-radius:10px; font-size:0.78rem; font-weight:800; text-align:center; display:block;">
+        🚓 Call SAPS: 10111
+      </a>
+      <a href="tel:0800428428" style="background:#7e22ce; color:#fff; text-decoration:none; padding:10px; border-radius:10px; font-size:0.78rem; font-weight:800; text-align:center; display:block;">
+        🆘 GBV Helpline: 0800 428 428
+      </a>
+    </div>
+
+    <!-- Verified Update from Councillor / CPF -->
+    <div class="official-banner" id="officialBannerBox">
+      <div class="tag" id="liveBannerTag">📢 Verified Ward & CPF Update</div>
+      <p id="liveBannerText">H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. CPF patrolling dark zones.</p>
       <div class="time" id="liveBannerTime">Updated today • Official Ward Command</div>
     </div>
 
     <!-- 5-Second Quick Report Form -->
     <div class="card">
       <div class="card-title">
-        <span>Log Fault in 5 Seconds</span>
-        <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">No App Download Needed</span>
+        <span>Log Utility or Safety Alert (5 Secs)</span>
+        <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">No App Needed</span>
       </div>
 
       <label for="resSection">1. Select Your Section / Area</label>
@@ -253,27 +263,54 @@
         <option value="Gobandlovu">Gobandlovu</option>
       </select>
 
-      <label>2. Tap the Problem You Are Experiencing</label>
+      <label>2. Tap the Utility or Safety Emergency</label>
       <div class="issue-grid">
-        <div class="issue-option selected-power" id="optPowerOut" onclick="selectIssue('Power Outage (Transformer)', 'power', this)">
+        <!-- Utilities -->
+        <div class="issue-option selected-power" onclick="selectIssue('Power Outage (Transformer)', 'power', this)">
           <span class="icon">⚡</span>
           <span class="lbl">Power Out</span>
         </div>
-        <div class="issue-option" id="optSurge" onclick="selectIssue('Low Voltage / Flickering', 'power', this)">
+        <div class="issue-option" onclick="selectIssue('Low Voltage / Flickering', 'power', this)">
           <span class="icon">⚠️</span>
           <span class="lbl">Flickering / Surge</span>
         </div>
-        <div class="issue-option" id="optWaterDry" onclick="selectIssue('No Water (Taps Dry)', 'water', this)">
+        <div class="issue-option" onclick="selectIssue('No Water (Taps Dry)', 'water', this)">
           <span class="icon">🚰</span>
           <span class="lbl">No Water</span>
         </div>
-        <div class="issue-option" id="optBurstPipe" onclick="selectIssue('Burst Pipe / Street Leak', 'water', this)">
+        <div class="issue-option" onclick="selectIssue('Burst Pipe / Street Leak', 'water', this)">
           <span class="icon">🌊</span>
           <span class="lbl">Burst Pipe</span>
         </div>
+
+        <!-- Safety, Crime & GBV -->
+        <div class="issue-option" onclick="selectIssue('Housebreaking / Theft Alert', 'safety', this)">
+          <span class="icon">🏠</span>
+          <span class="lbl">Housebreaking / Theft</span>
+        </div>
+        <div class="issue-option" onclick="selectIssue('Domestic Violence / GBV Emergency', 'safety', this)">
+          <span class="icon">🆘</span>
+          <span class="lbl">Domestic Violence / GBV</span>
+        </div>
+        <div class="issue-option" onclick="selectIssue('Cable Theft / Suspicious Activity', 'safety', this)">
+          <span class="icon">🚨</span>
+          <span class="lbl">Cable Theft / Crime</span>
+        </div>
+        <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'safety', this)">
+          <span class="icon">💡</span>
+          <span class="lbl">Dark Streetlights</span>
+        </div>
+        <div class="issue-option" onclick="selectIssue('Flooded Bridge / Road Hazard', 'safety', this)">
+          <span class="icon">🌧️</span>
+          <span class="lbl">Flood / Road Hazard</span>
+        </div>
+        <div class="issue-option" onclick="selectIssue('Fallen Live Power Line', 'safety', this)">
+          <span class="icon">⚡</span>
+          <span class="lbl">Fallen Power Line</span>
+        </div>
       </div>
 
-      <label for="resStreet">3. Nearest Street / Landmark (Optional)</label>
+      <label for="resStreet" id="resStreetLabel">3. Nearest Street / Landmark (Optional)</label>
       <input type="text" id="resStreet" placeholder="e.g. Near H-Section Clinic or Mazibuko Rd" />
 
       <button class="btn btn-primary" onclick="submitResidentReport()">Submit Verified Report</button>
@@ -293,25 +330,25 @@
   <div id="viewPinLock" class="hidden">
     <div class="card" style="text-align:center; padding:24px 16px;">
       <div style="font-size:2rem; margin-bottom:8px;">🔐</div>
-      <div class="card-title" style="justify-content:center; margin-bottom:6px;">Councillor & Municipal Access</div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Enter Ward Admin PIN to manage fault status and publish official WhatsApp broadcasts. (Demo PIN: <strong>1234</strong>)</p>
+      <div class="card-title" style="justify-content:center; margin-bottom:6px;">Councillor, CPF & Municipal Access</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Enter Ward Admin PIN to manage utility faults, safety alerts, and WhatsApp broadcasts. (Demo PIN: <strong>1234</strong>)</p>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" style="text-align:center; font-size:1.2rem; letter-spacing:6px; max-width:200px; margin:0 auto;" />
       <button class="btn btn-primary" style="max-width:200px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
     </div>
   </div>
 
-  <!-- ==================== 3. COUNCILLOR / MUNICIPAL DASHBOARD ==================== -->
+  <!-- ==================== 3. COUNCILLOR / CPF DASHBOARD ==================== -->
   <div id="viewAdmin" class="hidden">
 
     <!-- KPI Metrics -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="num" id="kpiTotalReports">231</div>
-        <div class="desc">WhatsApp Reports</div>
+        <div class="desc">Ward Reports</div>
       </div>
       <div class="kpi">
-        <div class="num" id="kpiActiveClusters">3</div>
-        <div class="desc">Grouped Faults</div>
+        <div class="num" id="kpiActiveClusters">4</div>
+        <div class="desc">Grouped Alerts</div>
       </div>
       <div class="kpi">
         <div class="num" style="color:var(--success);">98%</div>
@@ -319,43 +356,48 @@
       </div>
     </div>
 
-    <!-- Active Grouped Faults for Dispatch -->
+    <!-- Active Grouped Faults & Safety Alerts -->
     <div class="card">
       <div class="card-title">
-        <span>Grouped Fault Clusters (Ready for Dispatch)</span>
+        <span>Grouped Utility & Safety Alerts</span>
       </div>
       <div id="adminClusterList"></div>
     </div>
 
-    <!-- 1-Click WhatsApp Official Status Card Generator -->
+    <!-- 1-Click WhatsApp Official Status & Missing Person Broadcast -->
     <div class="card">
       <div class="card-title">
-        <span>📢 Broadcast Verified Update to WhatsApp</span>
+        <span>📢 Broadcast Verified Ward / CPF Alert</span>
       </div>
-      <label for="adminNoticeInput">Post Official Update / Water Tanker Schedule (or leave blank to auto-summarize)</label>
-      <textarea id="adminNoticeInput" rows="3" placeholder="e.g. Water tanker arriving at J-Section Hall at 16:30. Transformer #4 repair team on site."></textarea>
+
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fee2e2; padding:9px 11px; border-radius:8px; color:#991b1b; margin-top:0;">
+        <input type="checkbox" id="urgentAlertCheck" style="width:auto; margin:0;" />
+        <span>🚨 Mark as URGENT SAFETY / MISSING PERSON Alert (Red Banner)</span>
+      </label>
+
+      <label for="adminNoticeInput">Post Official Update, Missing Person Info, or Tanker Schedule</label>
+      <textarea id="adminNoticeInput" rows="3" placeholder="e.g. MISSING PERSON: Elderly gogo last seen near J-Section Hall wearing blue doek. Contact CPF or SAPS 10111 immediately."></textarea>
       <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">
         Publish to App & Copy WhatsApp Message
       </button>
     </div>
 
-       <!-- Monthly Repeat-Failure Council Evidence -->
+    <!-- Monthly Repeat-Failure Council Evidence -->
     <div class="card">
       <div class="card-title">
-        <span>📊 Council Capital Budget Evidence Log</span>
+        <span>📊 Council Capital Budget & Safety Audit</span>
         <span class="badge-crit">30-Day Audit</span>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-        Timestamped infrastructure failure log for uMhlathuze Council & Technical Services:
+        Timestamped infrastructure & safety hotspot log for uMhlathuze Council & SAPS:
       </p>
 
-      <!-- Quick Add Form for Councillor -->
       <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px;">
-        <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure Failure</div>
+        <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure or Safety Hotspot</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-          <input type="text" id="auditAssetInput" placeholder="Asset (e.g. H-Sec Pump #2)" style="padding:7px 9px; font-size:0.8rem;" />
-          <input type="text" id="auditFailInput" placeholder="Failures (e.g. 3x in 30d)" style="padding:7px 9px; font-size:0.8rem;" />
-          <input type="text" id="auditDownInput" placeholder="Downtime (e.g. 48 hrs)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditAssetInput" placeholder="Asset/Zone (e.g. H-Sec High Mast)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditFailInput" placeholder="Incidents (e.g. 5x break-ins)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditDownInput" placeholder="Duration (e.g. Dark 14 days)" style="padding:7px 9px; font-size:0.8rem;" />
           <select id="auditPriorityInput" style="padding:7px 9px; font-size:0.8rem;">
             <option value="REPLACE">Priority: REPLACE</option>
             <option value="CRITICAL">Priority: CRITICAL</option>
@@ -370,9 +412,9 @@
       <table>
         <thead>
           <tr>
-            <th>Asset / Zone</th>
-            <th>Failures</th>
-            <th>Downtime</th>
+            <th>Asset / Hotspot</th>
+            <th>Incidents</th>
+            <th>Duration</th>
             <th>Priority</th>
             <th></th>
           </tr>
@@ -381,7 +423,7 @@
       </table>
 
       <button class="btn btn-outline" onclick="exportCouncilCSV()">
-        ⬇️ Export Official Municipal Report (Real Excel / CSV)
+        ⬇️ Export Official Municipal & SAPS Report (CSV)
       </button>
     </div>
 
@@ -394,12 +436,14 @@
   const ADMIN_PIN = "1234";
   let isAdminUnlocked = false;
   let selectedIssue = "Power Outage (Transformer)";
+  let selectedCategory = "power";
 
   let clusters = [
     {
       id: 1,
       section: "H-Section (eSikhawini)",
       issue: "Power Outage (Transformer)",
+      category: "power",
       count: 118,
       landmark: "Transformer #4 / Clinic Rd",
       status: "Crew Dispatched (ETA 15:00)",
@@ -407,28 +451,40 @@
     },
     {
       id: 2,
+      section: "H-Section (eSikhawini)",
+      issue: "Housebreaking / Theft Alert",
+      category: "safety",
+      count: 9,
+      landmark: "Dark zone near Clinic Rd (Outage area)",
+      status: "CPF Patrollers Dispatched (ETA 22:00)",
+      updated: "18 mins ago"
+    },
+    {
+      id: 3,
       section: "J-Section (eSikhawini)",
       issue: "No Water (Taps Dry)",
+      category: "water",
       count: 79,
       landmark: "High-Lying Reservoir Zone",
       status: "Valve Throttled (Opens 21:00)",
       updated: "28 mins ago"
     },
     {
-      id: 3,
+      id: 4,
       section: "KwaDlangezwa",
-      issue: "Burst Pipe / Street Leak",
-      count: 34,
-      landmark: "Main Rd near University Gate",
-      status: "Ticket #UMH-8841 Logged",
-      updated: "1 hr ago"
+      issue: "Flooded Bridge / Road Hazard",
+      category: "safety",
+      count: 25,
+      landmark: "Low-water crossing near Main Rd",
+      status: "SAPS / Disaster Mgmt Alerted",
+      updated: "45 mins ago"
     }
   ];
 
   let auditLogs = [
     { id: 101, asset: "H-Sec Transformer #4", failures: "4x in 60d", downtime: "142 hrs", priority: "REPLACE" },
-    { id: 102, asset: "J-Sec 600mm Main Valve", failures: "Daily 06-20h", downtime: "420 hrs", priority: "CRITICAL" },
-    { id: 103, asset: "KwaDlangezwa Mini-Sub 2", failures: "2x in 30d", downtime: "54 hrs", priority: "HIGH" }
+    { id: 102, asset: "H-Sec High-Mast Streetlights", failures: "Outage + 9 thefts", downtime: "21 days", priority: "CRITICAL" },
+    { id: 103, asset: "J-Sec 600mm Main Valve", failures: "Daily 06-20h", downtime: "420 hrs", priority: "CRITICAL" }
   ];
 
   function switchMode(mode) {
@@ -466,7 +522,7 @@
       isAdminUnlocked = true;
       document.getElementById("pinInput").value = "";
       switchMode("admin");
-      showToast("🔓 Councillor Dashboard Unlocked");
+      showToast("🔓 Councillor & CPF Dashboard Unlocked");
     } else {
       showToast("❌ Incorrect PIN (Use 1234 for demo)");
     }
@@ -474,10 +530,26 @@
 
   function selectIssue(issueName, type, element) {
     selectedIssue = issueName;
+    selectedCategory = type;
     document.querySelectorAll(".issue-option").forEach(el => {
-      el.classList.remove("selected-power", "selected-water");
+      el.classList.remove("selected-power", "selected-water", "selected-safety");
     });
-    element.classList.add(type === "power" ? "selected-power" : "selected-water");
+
+    if (type === "power") element.classList.add("selected-power");
+    else if (type === "water") element.classList.add("selected-water");
+    else element.classList.add("selected-safety");
+
+    const streetInput = document.getElementById("resStreet");
+    const streetLabel = document.getElementById("resStreetLabel");
+
+    if (issueName.includes("Domestic Violence")) {
+      streetLabel.innerText = "3. General Area ONLY (⚠️ Do NOT enter names or house numbers)";
+      streetInput.placeholder = "e.g. Near H-Section Shop (Keep private info safe)";
+      showToast("🆘 Immediate help: Call GBV Helpline 0800 428 428 or SAPS 10111");
+    } else {
+      streetLabel.innerText = "3. Nearest Street / Landmark (Optional)";
+      streetInput.placeholder = "e.g. Near H-Section Clinic or Mazibuko Rd";
+    }
   }
 
   function submitResidentReport() {
@@ -488,22 +560,27 @@
     if (existing) {
       existing.count += 1;
       existing.updated = "Just now";
-      if (street) existing.landmark = street;
+      if (street && !selectedIssue.includes("Domestic Violence")) {
+        existing.landmark = street;
+      }
     } else {
       clusters.unshift({
         id: Date.now(),
         section: section,
         issue: selectedIssue,
+        category: selectedCategory,
         count: 1,
-        landmark: street || "Section-wide report",
-        status: "Reported • Pending Triage",
+        landmark: selectedIssue.includes("Domestic Violence")
+          ? "Confidential Zone Alert (SAPS/GBV)"
+          : (street || "Section-wide report"),
+        status: selectedCategory === "safety" ? "🚨 Urgent CPF / SAPS Alert" : "Reported • Pending Triage",
         updated: "Just now"
       });
     }
 
     document.getElementById("resStreet").value = "";
     renderLists();
-    showToast("✅ Report grouped into " + section + "!");
+    showToast("✅ Alert logged for " + section + "!");
   }
 
   function updateClusterStatus(id) {
@@ -519,6 +596,8 @@
         item.status = `Crew Dispatched (ETA ${chosenTime})`;
       } else if (baseStatus === "Valve Throttled") {
         item.status = `Valve Throttled (Opens ${chosenTime})`;
+      } else if (baseStatus === "CPF Patrollers Dispatched") {
+        item.status = `CPF Patrollers Dispatched (ETA ${chosenTime})`;
       } else {
         item.status = baseStatus;
       }
@@ -535,14 +614,14 @@
 
     auditLogs.unshift({
       id: Date.now(),
-      asset: `${item.section} (${item.landmark})`,
-      failures: `${item.count} resident reports`,
+      asset: `${item.section} — ${item.issue}`,
+      failures: `${item.count} ward reports`,
       downtime: "Active / Ongoing",
-      priority: item.count >= 50 ? "CRITICAL" : "HIGH"
+      priority: item.category === "safety" || item.count >= 50 ? "CRITICAL" : "HIGH"
     });
 
     renderAuditTable();
-    showToast("📊 Added to Council Capital Budget Log!");
+    showToast("📊 Added to Council & SAPS Audit Log!");
   }
 
   function addAuditEntry() {
@@ -552,18 +631,11 @@
     const priority = document.getElementById("auditPriorityInput").value;
 
     if (!asset) {
-      showToast("⚠️ Please enter an Asset or Zone name first");
+      showToast("⚠️ Please enter an Asset or Hotspot name first");
       return;
     }
 
-    auditLogs.unshift({
-      id: Date.now(),
-      asset,
-      failures,
-      downtime,
-      priority
-    });
-
+    auditLogs.unshift({ id: Date.now(), asset, failures, downtime, priority });
     document.getElementById("auditAssetInput").value = "";
     document.getElementById("auditFailInput").value = "";
     document.getElementById("auditDownInput").value = "";
@@ -600,51 +672,67 @@
 
   function exportCouncilCSV() {
     const today = new Date().toISOString().slice(0, 10);
-    let csv = "eSIKHALENI GRIDWATCH - OFFICIAL MUNICIPAL EVIDENCE REPORT\n";
+    let csv = "eSIKHALENI GRIDWATCH - OFFICIAL MUNICIPAL & SAPS EVIDENCE REPORT\n";
     csv += `Generated Date,${today}\n\n`;
 
-    csv += "SECTION 1: CAPITAL BUDGET REPEAT-FAILURE AUDIT\n";
-    csv += "Asset / Zone,Failures,Downtime,Priority\n";
+    csv += "SECTION 1: CAPITAL BUDGET & SAFETY HOTSPOT AUDIT\n";
+    csv += "Asset / Hotspot,Incidents,Duration,Priority\n";
     auditLogs.forEach(r => {
       csv += `"${r.asset}","${r.failures}","${r.downtime}","${r.priority}"\n`;
     });
 
-    csv += "\nSECTION 2: ACTIVE WARD FAULT CLUSTERS\n";
-    csv += "Section,Issue Type,Resident Reports,Landmark,Current Status,Last Updated\n";
+    csv += "\nSECTION 2: ACTIVE WARD UTILITY & SAFETY ALERTS\n";
+    csv += "Section,Category,Issue Type,Resident Reports,Landmark,Current Status,Last Updated\n";
     clusters.forEach(c => {
-      csv += `"${c.section}","${c.issue}",${c.count},"${c.landmark}","${c.status}","${c.updated}"\n`;
+      csv += `"${c.section}","${c.category}","${c.issue}",${c.count},"${c.landmark}","${c.status}","${c.updated}"\n`;
     });
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `eSikhaleni-Council-Audit-${today}.csv`;
+    link.download = `eSikhaleni-Ward-Report-${today}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    showToast("📄 Downloaded eSikhaleni-Council-Audit-" + today + ".csv!");
+    showToast("📄 Downloaded eSikhaleni-Ward-Report-" + today + ".csv!");
   }
 
   function publishAndCopyWhatsApp() {
     let text = document.getElementById("adminNoticeInput").value.trim();
+    const isUrgent = document.getElementById("urgentAlertCheck").checked;
+    const bannerBox = document.getElementById("officialBannerBox");
+    const bannerTag = document.getElementById("liveBannerTag");
 
     if (!text) {
       text = clusters.map(c => `• ${c.section}: ${c.issue} (${c.count} reports) — ${c.status}`).join("\n");
     } else {
       document.getElementById("liveBannerText").innerText = text;
-      document.getElementById("liveBannerTime").innerText = "Updated just now • Official Ward Command";
+      document.getElementById("liveBannerTime").innerText = "Updated just now • Official Ward & CPF Command";
+    }
+
+    if (isUrgent) {
+      bannerBox.style.background = "#fee2e2";
+      bannerBox.style.borderLeftColor = "#dc2626";
+      bannerTag.style.color = "#dc2626";
+      bannerTag.innerText = "🚨 URGENT SAFETY / MISSING PERSON ALERT";
+    } else {
+      bannerBox.style.background = "#eff6ff";
+      bannerBox.style.borderLeftColor = "#0284c7";
+      bannerTag.style.color = "#0284c7";
+      bannerTag.innerText = "📢 Verified Ward & CPF Update";
     }
 
     const liveUrl = window.location.href;
-    const waMessage = `*📢 OFFICIAL WARD UTILITY UPDATE*\n${text}\n\n_Log your street in 5 secs (no app download needed):_\n${liveUrl}`;
+    const header = isUrgent ? "*🚨 URGENT WARD SAFETY / MISSING PERSON ALERT*" : "*📢 OFFICIAL WARD & CPF UPDATE*";
+    const waMessage = `${header}\n${text}\n\n_Log a utility fault or safety alert in 5 secs:_\n${liveUrl}`;
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(waMessage);
     }
-    showToast("📋 Published & Copied with your live link! Paste into WhatsApp.");
+    showToast("📋 Published & Copied! Paste straight into WhatsApp.");
   }
 
   function renderLists() {
@@ -661,20 +749,22 @@
       const timeMatch = c.status.match(/(\d{2}:\d{2})/);
       const currentTime = timeMatch ? timeMatch[1] : "11:00";
       const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve");
+      const isSafety = c.category === "safety";
+      const borderStyle = isSafety ? "border-left: 4px solid var(--danger); background: #fff5f5;" : "";
 
       resList.innerHTML += `
-        <div class="cluster-item">
+        <div class="cluster-item" style="${borderStyle}">
           <div class="cluster-header">
             <div class="cluster-title">${c.section} — ${c.issue}</div>
             <span class="count-pill">${c.count} reports</span>
           </div>
           <div class="cluster-meta">📍 ${c.landmark} • Updated ${c.updated}</div>
-          <div style="font-size:0.8rem; font-weight:700; color:var(--accent);">Status: ${c.status}</div>
+          <div style="font-size:0.8rem; font-weight:700; color:${isSafety ? 'var(--danger)' : 'var(--accent)'};">Status: ${c.status}</div>
         </div>
       `;
 
       admList.innerHTML += `
-        <div class="cluster-item">
+        <div class="cluster-item" style="${borderStyle}">
           <div class="cluster-header">
             <div class="cluster-title">${c.section}</div>
             <span class="count-pill">${c.count} grouped</span>
@@ -682,11 +772,19 @@
           <div class="cluster-meta"><strong>${c.issue}</strong> • 📍 ${c.landmark}</div>
           <div class="status-row">
             <select id="status-select-${c.id}" class="status-select" style="flex: 1;" onchange="updateClusterStatus(${c.id})">
-              <option value="Reported • Pending Triage" ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
-              <option value="Ticket #UMH-8841 Logged" ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
-              <option value="Crew Dispatched" ${c.status.includes('Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA)</option>
-              <option value="Valve Throttled" ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens)</option>
-              <option value="✅ Power / Water Restored" ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
+              <optgroup label="Utility Triage">
+                <option value="Reported • Pending Triage" ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
+                <option value="Ticket #UMH-8841 Logged" ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
+                <option value="Crew Dispatched" ${c.status.includes('Crew Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA)</option>
+                <option value="Valve Throttled" ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens)</option>
+                <option value="✅ Power / Water Restored" ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
+              </optgroup>
+              <optgroup label="CPF, SAPS & Safety Response">
+                <option value="🚨 Urgent CPF / SAPS Alert" ${c.status.includes('Urgent CPF') ? 'selected' : ''}>🚨 Urgent CPF / SAPS Alert</option>
+                <option value="CPF Patrollers Dispatched" ${c.status.includes('CPF Patrollers') ? 'selected' : ''}>CPF Patrollers Dispatched (ETA)</option>
+                <option value="SAPS / Disaster Mgmt Alerted" ${c.status.includes('SAPS / Disaster') ? 'selected' : ''}>SAPS / Disaster Mgmt Alerted</option>
+                <option value="🛡️ Hazard Cleared / Area Safe" ${c.status.includes('Area Safe') ? 'selected' : ''}>🛡️ Hazard Cleared / Area Safe</option>
+              </optgroup>
             </select>
             <input
               type="time"
@@ -700,7 +798,7 @@
             />
           </div>
           <button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(${c.id})">
-            📊 Log to Council Capital Audit
+            📊 Log to Council & SAPS Audit
           </button>
         </div>
       `;
