@@ -227,7 +227,7 @@
 <div class="container">
 
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
-   <div id="viewResident">
+    <div id="viewResident">
 
     <!-- 1-Tap Emergency Helplines (SAPS & GBV) -->
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;">
@@ -296,7 +296,7 @@
           <span class="icon">🚨</span>
           <span class="lbl">Cable Theft / Crime</span>
         </div>
-        <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'safety', this)">
+        <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'infra', this)">
           <span class="icon">💡</span>
           <span class="lbl">Dark Streetlights</span>
         </div>
@@ -304,7 +304,7 @@
           <span class="icon">🌧️</span>
           <span class="lbl">Flood / Road Hazard</span>
         </div>
-        <div class="issue-option" onclick="selectIssue('Fallen Live Power Line', 'safety', this)">
+        <div class="issue-option" onclick="selectIssue('Fallen Live Power Line', 'infra', this)">
           <span class="icon">⚡</span>
           <span class="lbl">Fallen Power Line</span>
         </div>
@@ -535,7 +535,7 @@
       el.classList.remove("selected-power", "selected-water", "selected-safety");
     });
 
-    if (type === "power") element.classList.add("selected-power");
+    if (type === "power" || type === "infra") element.classList.add("selected-power");
     else if (type === "water") element.classList.add("selected-water");
     else element.classList.add("selected-safety");
 
@@ -564,6 +564,13 @@
         existing.landmark = street;
       }
     } else {
+      let initialStatus = "Reported • Pending Triage";
+      if (selectedCategory === "safety") {
+        initialStatus = "🚨 Urgent CPF / SAPS Alert";
+      } else if (selectedCategory === "infra") {
+        initialStatus = "💡 Municipal Electrical / Roads Pending";
+      }
+
       clusters.unshift({
         id: Date.now(),
         section: section,
@@ -573,14 +580,14 @@
         landmark: selectedIssue.includes("Domestic Violence")
           ? "Confidential Zone Alert (SAPS/GBV)"
           : (street || "Section-wide report"),
-        status: selectedCategory === "safety" ? "🚨 Urgent CPF / SAPS Alert" : "Reported • Pending Triage",
+        status: initialStatus,
         updated: "Just now"
       });
     }
 
     document.getElementById("resStreet").value = "";
     renderLists();
-    showToast("✅ Alert logged for " + section + "!");
+    showToast("✅ Report logged for " + section + "!");
   }
 
   function updateClusterStatus(id) {
@@ -750,7 +757,17 @@
       const currentTime = timeMatch ? timeMatch[1] : "11:00";
       const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve");
       const isSafety = c.category === "safety";
-      const borderStyle = isSafety ? "border-left: 4px solid var(--danger); background: #fff5f5;" : "";
+      const isInfra = c.category === "infra";
+
+      let borderStyle = "";
+      let statusColor = "var(--accent)";
+      if (isSafety) {
+        borderStyle = "border-left: 4px solid var(--danger); background: #fff5f5;";
+        statusColor = "var(--danger)";
+      } else if (isInfra) {
+        borderStyle = "border-left: 4px solid var(--power); background: #fffbeb;";
+        statusColor = "var(--power)";
+      }
 
       resList.innerHTML += `
         <div class="cluster-item" style="${borderStyle}">
@@ -759,7 +776,7 @@
             <span class="count-pill">${c.count} reports</span>
           </div>
           <div class="cluster-meta">📍 ${c.landmark} • Updated ${c.updated}</div>
-          <div style="font-size:0.8rem; font-weight:700; color:${isSafety ? 'var(--danger)' : 'var(--accent)'};">Status: ${c.status}</div>
+          <div style="font-size:0.8rem; font-weight:700; color:${statusColor};">Status: ${c.status}</div>
         </div>
       `;
 
@@ -772,8 +789,9 @@
           <div class="cluster-meta"><strong>${c.issue}</strong> • 📍 ${c.landmark}</div>
           <div class="status-row">
             <select id="status-select-${c.id}" class="status-select" style="flex: 1;" onchange="updateClusterStatus(${c.id})">
-              <optgroup label="Utility Triage">
+              <optgroup label="Municipal Utility & Infrastructure">
                 <option value="Reported • Pending Triage" ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
+                <option value="💡 Municipal Electrical / Roads Pending" ${c.status.includes('Municipal Electrical') ? 'selected' : ''}>💡 Municipal Electrical / Roads Pending</option>
                 <option value="Ticket #UMH-8841 Logged" ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
                 <option value="Crew Dispatched" ${c.status.includes('Crew Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA)</option>
                 <option value="Valve Throttled" ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens)</option>
