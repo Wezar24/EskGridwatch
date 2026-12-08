@@ -525,7 +525,7 @@
         <thead><tr><th>Asset / Hotspot</th><th>Incidents</th><th>Duration</th><th>Priority</th><th></th></tr></thead>
         <tbody id="auditTableBody"></tbody>
       </table>
-      <button class="btn btn-outline" onclick="exportCouncilCSV()">⬇️ Export Official Municipal & SAPS Report (CSV)</button>
+      
     </div>
   </div>
 </div>
@@ -959,7 +959,78 @@
     link.download = "eSikhaleni-Report-" + today + ".csv";
     link.click();
   }
+  function buildReportHTML(today) {
+    const rows = appState.auditLogs.map(r =>
+      '<tr>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + r.asset + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + r.failures + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + r.downtime + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px; font-weight:bold;">' + r.priority + '</td>' +
+      '</tr>'
+    ).join("");
 
+    return '<html><head><title>Official Ward Report - ' + today + '</title></head>' +
+      '<body style="font-family:Arial,sans-serif; padding:32px; color:#0f172a; max-width:800px; margin:auto;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f172a; padding-bottom:14px; margin-bottom:18px;">' +
+          '<div style="display:flex; align-items:center; gap:14px;">' +
+            '<img src="logo.jpeg" onerror="this.style.display=\'none\'" style="height:68px; width:auto;" />' +
+            '<div>' +
+              '<div style="font-size:18px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase;">City of uMhlathuze</div>' +
+              '<div style="font-size:13px; font-weight:700; color:#1e40af;">Office of the Ward Councillor • eSikhaleni</div>' +
+              '<div style="font-size:11px; color:#475569; margin-top:2px;">Infrastructure, Service Delivery &amp; Community Safety Desk</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="text-align:right; font-size:11px; color:#334155; line-height:1.5;">' +
+            '<strong>REF:</strong> UMHL/ESK/' + today + '<br/>' +
+            '<strong>DATE:</strong> ' + today + '<br/>' +
+            '<strong>SAPS STATION:</strong> eSikhaleni (035 796 8027)' +
+          '</div>' +
+        '</div>' +
+
+        '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#0f172a;">Official Capital Budget &amp; Community Safety Audit Report</h3>' +
+        '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted for Municipal Technical Services intervention, capital budget allocation, and SAPS/CPF operational deployment.</p>' +
+
+        '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:28px;">' +
+          '<thead><tr style="background:#e2e8f0; color:#0f172a;">' +
+            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Asset / Safety Hotspot</th>' +
+            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Recorded Incidents</th>' +
+            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Outage / Duration</th>' +
+            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Action Priority</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+
+        '<div style="display:flex; justify-content:space-between; gap:40px; margin-top:45px; font-size:12px;">' +
+          '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
+            '<strong>Ward Councillor Signature</strong><br/>' +
+            '<span style="color:#475569;">City of uMhlathuze • eSikhaleni</span>' +
+          '</div>' +
+          '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
+            '<strong>Received By (Municipality / SAPS)</strong><br/>' +
+            '<span style="color:#475569;">Name, Rank/Designation &amp; Official Stamp</span>' +
+          '</div>' +
+        '</div>' +
+      '</body></html>';
+  }
+
+  function exportCouncilPDF() {
+    const today = new Date().toISOString().slice(0, 10);
+    const win = window.open("", "_blank");
+    if (!win) { showToast("⚠️ Allow pop-ups to save PDF"); return; }
+    win.document.write(buildReportHTML(today));
+    win.document.close();
+    win.focus();
+    win.print();
+  }
+
+  function exportCouncilWord() {
+    const today = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([buildReportHTML(today)], { type: "application/msword" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "eSikhaleni-Report-" + today + ".doc";
+    link.click();
+  
   async function publishAndCopyWhatsApp() {
     let text = document.getElementById("adminNoticeInput").value.trim();
     if (!text) {
