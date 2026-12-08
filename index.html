@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eSikhaleni GridWatch | Ward & Municipal Utility Command</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --power: #d97706;
+      --power-bg: #fef3c7;
+      --water: #0369a1;
+      --water-bg: #e0f2fe;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Top App Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+    .live-badge {
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot { width: 7px; height: 7px; background: #fff; border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* Mode Switcher */
+    .mode-bar {
+      max-width: 600px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active { background: #fff; color: var(--primary); }
+
+    /* Main Container */
+    .container { max-width: 600px; margin: 16px auto; padding: 0 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Official Ward Alert Banner */
+    .official-banner {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .official-banner .tag { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; }
+    .official-banner p { font-size: 0.85rem; margin-top: 4px; line-height: 1.4; color: #1e3a8a; }
+    .official-banner .time { font-size: 0.72rem; color: #64748b; margin-top: 5px; }
+
+    /* Form Controls */
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Issue Selector Grid */
+    .issue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .issue-option {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      background: #fff;
+    }
+    .issue-option .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+    .issue-option .lbl { font-size: 0.8rem; font-weight: 700; display: block; }
+    .issue-option.selected-power { border-color: var(--power); background: var(--power-bg); color: #92400e; }
+    .issue-option.selected-water { border-color: var(--water); background: var(--water-bg); color: #075985; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-whatsapp { background: #16a34a; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-outline { background: #f8fafc; border: 1px solid #cbd5e1; color: var(--text); font-size: 0.82rem; padding: 9px; margin-top: 8px; }
+
+    /* KPI Summary Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi { background: #fff; padding: 12px 10px; border-radius: 12px; border: 1px solid var(--border); text-align: center; }
+    .kpi .num { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .kpi .desc { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* Incident Cluster Item */
+    .cluster-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .cluster-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cluster-title { font-weight: 700; font-size: 0.9rem; }
+    .count-pill {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .cluster-meta { font-size: 0.78rem; color: var(--muted); margin: 5px 0 9px; }
+    .status-row { display: flex; gap: 6px; align-items: center; }
+    .status-select { padding: 6px 8px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 999;
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    /* Evidence Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    .badge-crit { background: var(--danger-bg); color: var(--danger); padding: 2px 6px; border-radius: 5px; font-weight: 700; font-size: 0.7rem; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>⚡ eSikhaleni GridWatch</h1>
+      <p>City of uMhlathuze • Ward Outage & Water Triage</p>
+    </div>
+    <div class="live-badge"><span class="dot"></span> LIVE WARD FEED</div>
+  </div>
+
+  <!-- Switch between Resident WhatsApp Link View & Councillor Admin View -->
+  <div class="mode-bar">
+    <button class="mode-btn active" id="tabResident" onclick="switchMode('resident')">📱 Resident 5-Sec Link</button>
+    <button class="mode-btn" id="tabAdmin" onclick="switchMode('admin')">🔒 Councillor Command</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
+  <div id="viewResident">
+
+    <!-- Verified Update from Councillor -->
+    <div class="official-banner">
+      <div class="tag">📢 Verified Ward Update</div>
+      <p id="liveBannerText">H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. Night water valve opening scheduled for 21:00.</p>
+      <div class="time" id="liveBannerTime">Updated today • Official Ward Command</div>
+    </div>
+
+    <!-- 5-Second Quick Report Form -->
+    <div class="card">
+      <div class="card-title">
+        <span>Log Fault in 5 Seconds</span>
+        <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">No App Download Needed</span>
+      </div>
+
+      <label for="resSection">1. Select Your Section / Area</label>
+      <select id="resSection">
+        <option value="H-Section (eSikhawini)">H-Section (eSikhawini)</option>
+        <option value="J-Section (eSikhawini)">J-Section (eSikhawini)</option>
+        <option value="H2 / Extension">H2 / Extension</option>
+        <option value="Mkhwanazi North / Vulindlela">Mkhwanazi North / Vulindlela</option>
+        <option value="KwaDlangezwa">KwaDlangezwa</option>
+        <option value="Gobandlovu">Gobandlovu</option>
+      </select>
+
+      <label>2. Tap the Problem You Are Experiencing</label>
+      <div class="issue-grid">
+        <div class="issue-option selected-power" id="optPowerOut" onclick="selectIssue('Power Outage (Transformer)', 'power', this)">
+          <span class="icon">⚡</span>
+          <span class="lbl">Power Out</span>
+        </div>
+        <div class="issue-option" id="optSurge" onclick="selectIssue('Low Voltage / Flickering', 'power', this)">
+          <span class="icon">⚠️</span>
+          <span class="lbl">Flickering / Surge</span>
+        </div>
+        <div class="issue-option" id="optWaterDry" onclick="selectIssue('No Water (Taps Dry)', 'water', this)">
+          <span class="icon">🚰</span>
+          <span class="lbl">No Water</span>
+        </div>
+        <div class="issue-option" id="optBurstPipe" onclick="selectIssue('Burst Pipe / Street Leak', 'water', this)">
+          <span class="icon">🌊</span>
+          <span class="lbl">Burst Pipe</span>
+        </div>
+      </div>
+
+      <label for="resStreet">3. Nearest Street / Landmark (Optional)</label>
+      <input type="text" id="resStreet" placeholder="e.g. Near H-Section Clinic or Mazibuko Rd" />
+
+      <button class="btn btn-primary" onclick="submitResidentReport()">Submit Verified Report</button>
+    </div>
+
+    <!-- Live Community Status Summary -->
+    <div class="card">
+      <div class="card-title">
+        <span>Live Section Status (Grouped)</span>
+        <span style="font-size:0.72rem; color:var(--accent);">Auto-Deduplicated</span>
+      </div>
+      <div id="residentStatusList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. COUNCILLOR PIN LOCK SCREEN ==================== -->
+  <div id="viewPinLock" class="hidden">
+    <div class="card" style="text-align:center; padding:24px 16px;">
+      <div style="font-size:2rem; margin-bottom:8px;">🔐</div>
+      <div class="card-title" style="justify-content:center; margin-bottom:6px;">Councillor & Municipal Access</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Enter Ward Admin PIN to manage fault status and publish official WhatsApp broadcasts. (Demo PIN: <strong>1234</strong>)</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" style="text-align:center; font-size:1.2rem; letter-spacing:6px; max-width:200px; margin:0 auto;" />
+      <button class="btn btn-primary" style="max-width:200px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. COUNCILLOR / MUNICIPAL DASHBOARD ==================== -->
+  <div id="viewAdmin" class="hidden">
+
+    <!-- KPI Metrics -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="num" id="kpiTotalReports">231</div>
+        <div class="desc">WhatsApp Reports</div>
+      </div>
+      <div class="kpi">
+        <div class="num" id="kpiActiveClusters">3</div>
+        <div class="desc">Grouped Faults</div>
+      </div>
+      <div class="kpi">
+        <div class="num" style="color:var(--success);">98%</div>
+        <div class="desc">Noise Reduced</div>
+      </div>
+    </div>
+
+    <!-- Active Grouped Faults for Dispatch -->
+    <div class="card">
+      <div class="card-title">
+        <span>Grouped Fault Clusters (Ready for Dispatch)</span>
+      </div>
+      <div id="adminClusterList"></div>
+    </div>
+
+    <!-- 1-Click WhatsApp Official Status Card Generator -->
+    <div class="card">
+      <div class="card-title">
+        <span>📢 Broadcast Verified Update to WhatsApp</span>
+      </div>
+      <label for="adminNoticeInput">Post Official Update / Water Tanker Schedule (or leave blank to auto-summarize)</label>
+      <textarea id="adminNoticeInput" rows="3" placeholder="e.g. Water tanker arriving at J-Section Hall at 16:30. Transformer #4 repair team on site."></textarea>
+      <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">
+        Publish to App & Copy WhatsApp Message
+      </button>
+    </div>
+
+    <!-- Monthly Repeat-Failure Council Evidence -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Council Capital Budget Evidence Log</span>
+        <span class="badge-crit">30-Day Audit</span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+        Timestamped infrastructure failure log for uMhlathuze Council & Technical Services:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Asset / Zone</th>
+            <th>Failures</th>
+            <th>Downtime</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H-Sec Transformer #4</strong></td>
+            <td>4x in 60d</td>
+            <td>142 hrs</td>
+            <td><span class="badge-crit">REPLACE</span></td>
+          </tr>
+          <tr>
+            <td><strong>J-Sec 600mm Main Valve</strong></td>
+            <td>Daily 06-20h</td>
+            <td>420 hrs</td>
+            <td><span class="badge-crit">CRITICAL</span></td>
+          </tr>
+          <tr>
+            <td><strong>KwaDlangezwa Mini-Sub 2</strong></td>
+            <td>2x in 30d</td>
+            <td>54 hrs</td>
+            <td><span class="badge-crit">HIGH</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-outline" onclick="showToast('📄 Council Audit CSV downloaded for Municipal Technical Services!')">
+        ⬇️ Export Official Municipal Report (CSV / PDF)
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+  const ADMIN_PIN = "1234";
+  let isAdminUnlocked = false;
+  let selectedIssue = "Power Outage (Transformer)";
+
+  let clusters = [
+    {
+      id: 1,
+      section: "H-Section (eSikhawini)",
+      issue: "Power Outage (Transformer)",
+      count: 118,
+      landmark: "Transformer #4 / Clinic Rd",
+      status: "Crew Dispatched (ETA 15:00)",
+      updated: "12 mins ago"
+    },
+    {
+      id: 2,
+      section: "J-Section (eSikhawini)",
+      issue: "No Water (Taps Dry)",
+      count: 79,
+      landmark: "High-Lying Reservoir Zone",
+      status: "Valve Throttled (Opens 21:00)",
+      updated: "28 mins ago"
+    },
+    {
+      id: 3,
+      section: "KwaDlangezwa",
+      issue: "Burst Pipe / Street Leak",
+      count: 34,
+      landmark: "Main Rd near University Gate",
+      status: "Ticket #UMH-8841 Logged",
+      updated: "1 hr ago"
+    }
+  ];
+
+  function switchMode(mode) {
+    const resView = document.getElementById("viewResident");
+    const pinView = document.getElementById("viewPinLock");
+    const admView = document.getElementById("viewAdmin");
+    const tabRes = document.getElementById("tabResident");
+    const tabAdm = document.getElementById("tabAdmin");
+
+    if (mode === "resident") {
+      resView.classList.remove("hidden");
+      pinView.classList.add("hidden");
+      admView.classList.add("hidden");
+      tabRes.classList.add("active");
+      tabAdm.classList.remove("active");
+    } else {
+      resView.classList.add("hidden");
+      tabRes.classList.remove("active");
+      tabAdm.classList.add("active");
+
+      if (isAdminUnlocked) {
+        pinView.classList.add("hidden");
+        admView.classList.remove("hidden");
+      } else {
+        pinView.classList.remove("hidden");
+        admView.classList.add("hidden");
+      }
+    }
+    renderLists();
+  }
+
+  function unlockAdmin() {
+    const entered = document.getElementById("pinInput").value.trim();
+    if (entered === ADMIN_PIN) {
+      isAdminUnlocked = true;
+      document.getElementById("pinInput").value = "";
+      switchMode("admin");
+      showToast("🔓 Councillor Dashboard Unlocked");
+    } else {
+      showToast("❌ Incorrect PIN (Use 1234 for demo)");
+    }
+  }
+
+  function selectIssue(issueName, type, element) {
+    selectedIssue = issueName;
+    document.querySelectorAll(".issue-option").forEach(el => {
+      el.classList.remove("selected-power", "selected-water");
+    });
+    element.classList.add(type === "power" ? "selected-power" : "selected-water");
+  }
+
+  function submitResidentReport() {
+    const section = document.getElementById("resSection").value;
+    const street = document.getElementById("resStreet").value.trim();
+
+    const existing = clusters.find(c => c.section === section && c.issue === selectedIssue);
+    if (existing) {
+      existing.count += 1;
+      existing.updated = "Just now";
+      if (street) existing.landmark = street;
+    } else {
+      clusters.unshift({
+        id: Date.now(),
+        section: section,
+        issue: selectedIssue,
+        count: 1,
+        landmark: street || "Section-wide report",
+        status: "Reported • Pending Triage",
+        updated: "Just now"
+      });
+    }
+
+    document.getElementById("resStreet").value = "";
+    renderLists();
+    showToast("✅ Report grouped into " + section + "!");
+  }
+
+  function updateClusterStatus(id, newStatus) {
+    const item = clusters.find(c => c.id === id);
+    if (item) {
+      item.status = newStatus;
+      item.updated = "Just now";
+      renderLists();
+      showToast("✅ Status updated to: " + newStatus);
+    }
+  }
+
+  function publishAndCopyWhatsApp() {
+    let text = document.getElementById("adminNoticeInput").value.trim();
+
+    // Auto-build summary if box is left blank
+    if (!text) {
+      text = clusters.map(c => `• ${c.section}: ${c.issue} (${c.count} reports) — ${c.status}`).join("\n");
+    } else {
+      document.getElementById("liveBannerText").innerText = text;
+      document.getElementById("liveBannerTime").innerText = "Updated just now • Official Ward Command";
+    }
+
+    // Automatically uses your real live URL
+    const liveUrl = window.location.href;
+    const waMessage = `*📢 OFFICIAL WARD UTILITY UPDATE*\n${text}\n\n_Log your street in 5 secs (no app download needed):_\n${liveUrl}`;
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(waMessage);
+    }
+    showToast("📋 Published & Copied with your live link! Paste into WhatsApp.");
+  }
+
+  function renderLists() {
+    const resList = document.getElementById("residentStatusList");
+    const admList = document.getElementById("adminClusterList");
+    resList.innerHTML = "";
+    admList.innerHTML = "";
+
+    let totalReports = 0;
+
+    clusters.forEach(c => {
+      totalReports += c.count;
+
+      resList.innerHTML += `
+        <div class="cluster-item">
+          <div class="cluster-header">
+            <div class="cluster-title">${c.section} — ${c.issue}</div>
+            <span class="count-pill">${c.count} reports</span>
+          </div>
+          <div class="cluster-meta">📍 ${c.landmark} • Updated ${c.updated}</div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--accent);">Status: ${c.status}</div>
+        </div>
+      `;
+
+      admList.innerHTML += `
+        <div class="cluster-item">
+          <div class="cluster-header">
+            <div class="cluster-title">${c.section}</div>
+            <span class="count-pill">${c.count} grouped</span>
+          </div>
+          <div class="cluster-meta"><strong>${c.issue}</strong> • 📍 ${c.landmark}</div>
+          <div class="status-row">
+            <select class="status-select" onchange="updateClusterStatus(${c.id}, this.value)">
+              <option ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
+              <option ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
+              <option ${c.status.includes('Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA 15:00)</option>
+              <option ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens 21:00)</option>
+              <option ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
+            </select>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById("kpiTotalReports").innerText = totalReports;
+    document.getElementById("kpiActiveClusters").innerText = clusters.length;
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    box.innerText = msg;
+    box.style.display = "block";
+    setTimeout(() => { box.style.display = "none"; }, 3500);
+  }
+
+  renderLists();
+</script>
+
+</body>
+</html>
