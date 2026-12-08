@@ -306,25 +306,13 @@
       <a href="tel:0800428428" class="sos-btn sos-gbv">🆘 GBV: 0800 428 428</a>
     </div>
 
-    <!-- Verified Update / Missing Person Banner -->
+    <!-- MULTI-PERSON MISSING & FOUND ALERTS CONTAINER -->
+    <div id="missingPersonsFeed"></div>
+
+    <!-- General Verified Ward Update Banner -->
     <div class="official-banner" id="officialBannerBox">
       <div class="tag" id="liveBannerTag">📢 Verified Ward & CPF Update</div>
-      
-      <div style="display:flex; gap:12px; align-items:flex-start; margin-top:6px;">
-        <div style="position:relative; flex-shrink:0;" id="bannerPhotoWrap" class="hidden">
-          <img id="liveBannerPhoto" src="" alt="Missing Person Photo" onclick="openPhotoZoom()" style="width:86px; height:104px; object-fit:cover; border-radius:10px; border:2px solid #dc2626; cursor:zoom-in;" />
-          <span style="display:block; text-align:center; font-size:0.62rem; font-weight:800; color:#dc2626; margin-top:2px;">🔍 Tap to zoom</span>
-        </div>
-        <div style="flex:1;">
-          <p id="liveBannerText" style="white-space: pre-line; margin-top:0;">Loading live ward feed...</p>
-          <div id="bannerActionArea" class="hidden" style="margin-top:8px;">
-            <a id="bannerCallBtn" href="tel:10111" style="display:inline-block; background:#dc2626; color:#fff; text-decoration:none; padding:7px 12px; border-radius:9px; font-size:0.78rem; font-weight:800;">
-              📞 Spotted? Call CPF / SAPS Immediately
-            </a>
-          </div>
-        </div>
-      </div>
-
+      <p id="liveBannerText" style="white-space: pre-line; margin-top:4px;">Loading live ward feed...</p>
       <div class="time" id="liveBannerTime">Syncing with Ward Database...</div>
     </div>
 
@@ -450,14 +438,14 @@
       </div>
     </div>
 
-    <!-- DEDICATED MISSING PERSONS & VULNERABLE RESIDENTS BROADCAST -->
+    <!-- DEDICATED MULTI-PERSON MISSING & VULNERABLE RESIDENTS BROADCAST -->
     <div class="card" style="border: 2px solid #fca5a5; background: #fffafa;">
       <div class="card-title" style="color: var(--danger);">
         <span>🚨 Missing Person / Vulnerable Alert</span>
-        <span class="badge-crit">Live Broadcast</span>
+        <span class="badge-crit">Multi-Alert Ready</span>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-        Upload a clear photo & details—syncs immediately to every resident's phone across the ward:
+        Add one or multiple missing residents—each alert stacks cleanly at the top and auto-clears 24 hrs after being found:
       </p>
 
       <label for="mpPhotoInput" style="margin-top:0;">1. Upload Recent Clear Photo (Auto-Compressed)</label>
@@ -484,12 +472,11 @@
       <input type="tel" id="mpContact" placeholder="e.g. 082 555 0199 (CPF Sector Lead) or 10111" style="padding:9px 10px; font-size:0.84rem;" />
 
       <button class="btn" style="background: var(--danger); color: #fff; margin-top: 12px;" onclick="publishMissingPersonAlert()">
-        🚨 Broadcast Live Alert & Copy for WhatsApp
+        🚨 Publish Missing Alert & Copy for WhatsApp
       </button>
 
-      <button id="mpFoundBtn" class="btn hidden" style="background: var(--success); color: #fff; margin-top: 8px;" onclick="markMissingPersonFound()">
-        ✅ Person Found Safe — Stand Down & Wipe Photo
-      </button>
+      <!-- Active & Found Missing Person Manager List -->
+      <div id="adminMissingList" style="margin-top:14px;"></div>
     </div>
 
     <!-- Active Grouped Faults & Safety Alerts -->
@@ -511,7 +498,7 @@
         Publish Live Update & Copy WhatsApp Message
       </button>
       <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">
-        🗑️ Clear / Hide Top Notice Banner (Save Screen Space)
+        🗑️ Clear / Hide General Notice Banner
       </button>
     </div>
 
@@ -575,6 +562,8 @@
   const DB_HOST = "esk-gridwatch-default-rtdb.europe-west1.firebasedatabase.app";
   const DB_URL = "https://" + DB_HOST + "/wardData.json";
   const ADMIN_PIN = "1234";
+  const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
   let isAdminUnlocked = false;
   let selectedIssue = "Power Outage (Transformer)";
   let selectedCategory = "power";
@@ -585,11 +574,9 @@
       mode: "normal",
       tag: "📢 Verified Ward & CPF Update",
       text: "H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. CPF patrolling dark zones.",
-      time: "Updated today • Official Ward Command",
-      photo: "",
-      contact: "",
-      mpName: ""
+      time: "Updated today • Official Ward Command"
     },
+    missingPersons: [],
     clusters: [
       {
         id: 1,
@@ -654,8 +641,7 @@
     if (firstOption) firstOption.click();
   }
 
-  function openPhotoZoom() {
-    const src = document.getElementById("liveBannerPhoto").src;
+  function openPhotoZoomBySrc(src) {
     if (!src) return;
     document.getElementById("zoomedImg").src = src;
     document.getElementById("photoZoomModal").classList.remove("hidden");
@@ -672,8 +658,23 @@
       if (data && data.clusters) {
         appState.clusters = Array.isArray(data.clusters) ? data.clusters : Object.values(data.clusters);
         appState.auditLogs = data.auditLogs ? (Array.isArray(data.auditLogs) ? data.auditLogs : Object.values(data.auditLogs)) : [];
+        appState.missingPersons = data.missingPersons ? (Array.isArray(data.missingPersons) ? data.missingPersons : Object.values(data.missingPersons)) : [];
         if (data.banner) appState.banner = data.banner;
+
+        // Auto-remove any Found Safe notices older than 24 hours
+        const now = Date.now();
+        const beforeCount = appState.missingPersons.length;
+        appState.missingPersons = appState.missingPersons.filter(mp => {
+          if (mp.status === "found" && mp.foundAt && (now - mp.foundAt >= TWENTY_FOUR_HOURS_MS)) {
+            return false;
+          }
+          return true;
+        });
+
         renderAll();
+        if (appState.missingPersons.length !== beforeCount) {
+          await saveToCloud();
+        }
       } else {
         await saveToCloud();
         renderAll();
@@ -844,44 +845,20 @@
       return;
     }
 
-    const summaryText = `MISSING: ${nameAge}\nLast Seen: ${lastSeen}${clothing ? `\nDescription: ${clothing}` : ""}\nVerified Contact: ${contact}`;
-
-    appState.banner = {
-      mode: "missing",
-      tag: "🚨 VERIFIED MISSING PERSON / VULNERABLE RESIDENT ALERT",
-      text: summaryText,
-      time: "URGENT • Synced Live by Ward Councillor & CPF",
-      photo: uploadedMissingPhotoData || "",
+    const newPerson = {
+      id: Date.now(),
+      nameAge: nameAge,
+      lastSeen: lastSeen,
+      clothing: clothing,
       contact: contact,
-      mpName: nameAge
+      photo: uploadedMissingPhotoData || "",
+      status: "missing",
+      foundAt: null
     };
 
-    renderBanner();
-    await saveToCloud();
+    appState.missingPersons.unshift(newPerson);
 
-    const liveUrl = window.location.href;
-    const waMessage = `*🚨 VERIFIED MISSING PERSON ALERT (WARD / CPF)*\n${summaryText}\n\n_View photo & live ward status:_\n${liveUrl}`;
-
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(waMessage);
-    }
-    showToast("🚨 Missing Person Alert Live Across All Phones & Copied!");
-  }
-
-  async function markMissingPersonFound() {
-    const foundName = appState.banner.mpName || "Missing resident";
-    const foundText = `STAND DOWN: ${foundName} has been FOUND SAFE. Thank you to all residents, CPF patrollers, and SAPS.`;
-
-    appState.banner = {
-      mode: "found",
-      tag: "✅ MISSING PERSON UPDATE: FOUND SAFE",
-      text: foundText,
-      time: "Alert Closed • Photo Wiped for Privacy",
-      photo: "",
-      contact: "",
-      mpName: ""
-    };
-
+    // Reset form fields for the next entry
     uploadedMissingPhotoData = "";
     document.getElementById("mpPhotoPreview").classList.add("hidden");
     document.getElementById("mpPhotoInput").value = "";
@@ -890,14 +867,43 @@
     document.getElementById("mpClothing").value = "";
     document.getElementById("mpContact").value = "";
 
-    renderBanner();
+    renderAll();
     await saveToCloud();
 
+    const summaryText = `MISSING: ${nameAge}\nLast Seen: ${lastSeen}${clothing ? `\nDescription: ${clothing}` : ""}\nVerified Contact: ${contact}`;
+    const liveUrl = window.location.href;
+    const waMessage = `*🚨 VERIFIED MISSING PERSON ALERT (WARD / CPF)*\n${summaryText}\n\n_View photo & live ward status:_\n${liveUrl}`;
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(waMessage);
+    }
+    showToast("🚨 Missing Alert Added & Copied for WhatsApp!");
+  }
+
+  async function markSpecificPersonFound(id) {
+    const person = appState.missingPersons.find(p => p.id === id);
+    if (!person) return;
+
+    person.status = "found";
+    person.foundAt = Date.now();
+    person.photo = ""; // Immediately wipe photo for privacy
+
+    renderAll();
+    await saveToCloud();
+
+    const foundText = `STAND DOWN: ${person.nameAge} has been FOUND SAFE. Thank you to all residents, CPF patrollers, and SAPS.`;
     const waMessage = `*✅ MISSING PERSON UPDATE: FOUND SAFE*\n${foundText}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(waMessage);
     }
-    showToast("✅ Stand-Down Live Across All Phones & Photo Wiped!");
+    showToast(`✅ ${person.nameAge} marked Found Safe (Auto-clears in 24h)!`);
+  }
+
+  async function removeMissingEntry(id) {
+    appState.missingPersons = appState.missingPersons.filter(p => p.id !== id);
+    renderAll();
+    await saveToCloud();
+    showToast("🗑️ Notice removed from screen");
   }
 
   async function clearTopBanner() {
@@ -905,15 +911,12 @@
       mode: "hidden",
       tag: "",
       text: "",
-      time: "",
-      photo: "",
-      contact: "",
-      mpName: ""
+      time: ""
     };
 
     renderBanner();
     await saveToCloud();
-    showToast("🗑️ Top Notice Cleared — Screen Space Freed!");
+    showToast("🗑️ General Notice Banner Cleared!");
   }
 
   async function updateClusterStatus(id) {
@@ -988,20 +991,89 @@
     showToast("🗑️ Audit entry removed");
   }
 
+  function renderMissingPersons() {
+    const resFeed = document.getElementById("missingPersonsFeed");
+    const admList = document.getElementById("adminMissingList");
+    if (!resFeed || !admList) return;
+
+    resFeed.innerHTML = "";
+    admList.innerHTML = "";
+
+    const now = Date.now();
+
+    appState.missingPersons.forEach(mp => {
+      if (mp.status === "missing") {
+        const cleanPhone = (mp.contact || "10111").replace(/[^0-9+]/g, "");
+        const photoHtml = mp.photo
+          ? `<div style="position:relative; flex-shrink:0;">
+               <img src="${mp.photo}" alt="${mp.nameAge}" onclick="openPhotoZoomBySrc(this.src)" style="width:86px; height:104px; object-fit:cover; border-radius:10px; border:2px solid #dc2626; cursor:zoom-in;" />
+               <span style="display:block; text-align:center; font-size:0.62rem; font-weight:800; color:#dc2626; margin-top:2px;">🔍 Tap to zoom</span>
+             </div>`
+          : "";
+
+        resFeed.innerHTML += `
+          <div class="official-banner" style="background:#fef2f2; border-color:#fecaca; border-left-color:#dc2626;">
+            <div class="tag" style="color:#dc2626;">🚨 VERIFIED MISSING PERSON ALERT</div>
+            <div style="display:flex; gap:12px; align-items:flex-start; margin-top:6px;">
+              ${photoHtml}
+              <div style="flex:1;">
+                <p style="color:#7f1d1d; font-weight:700; margin-top:0;">MISSING: ${mp.nameAge}</p>
+                <p style="color:#7f1d1d; font-size:0.82rem; margin-top:3px;"><strong>Last Seen:</strong> ${mp.lastSeen}</p>
+                ${mp.clothing ? `<p style="color:#7f1d1d; font-size:0.82rem; margin-top:2px;"><strong>Description:</strong> ${mp.clothing}</p>` : ""}
+                <div style="margin-top:8px;">
+                  <a href="tel:${cleanPhone}" style="display:inline-block; background:#dc2626; color:#fff; text-decoration:none; padding:7px 12px; border-radius:9px; font-size:0.78rem; font-weight:800;">
+                    📞 Spotted? Call ${mp.contact || "10111"}
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="time">URGENT • Verified by Ward Councillor & CPF</div>
+          </div>
+        `;
+
+        admList.innerHTML += `
+          <div style="background:#fff; border:1px solid #fecaca; border-left:4px solid #dc2626; border-radius:10px; padding:10px; margin-bottom:8px;">
+            <div style="font-weight:800; font-size:0.85rem; color:#991b1b;">🚨 ACTIVE: ${mp.nameAge}</div>
+            <div style="font-size:0.76rem; color:var(--muted); margin:3px 0 8px;">Last seen: ${mp.lastSeen}</div>
+            <button class="btn" style="background:var(--success); color:#fff; padding:8px; font-size:0.8rem; margin-top:0;" onclick="markSpecificPersonFound(${mp.id})">
+              ✅ Mark ${mp.nameAge} Found Safe (Auto-clears in 24h)
+            </button>
+          </div>
+        `;
+      } else if (mp.status === "found") {
+        const hrsLeft = mp.foundAt ? Math.max(1, Math.ceil((TWENTY_FOUR_HOURS_MS - (now - mp.foundAt)) / (1000 * 60 * 60))) : 24;
+
+        resFeed.innerHTML += `
+          <div class="official-banner" style="background:#f0fdf4; border-color:#bbf7d0; border-left-color:#16a34a;">
+            <div class="tag" style="color:#16a34a;">✅ MISSING PERSON UPDATE: FOUND SAFE</div>
+            <p style="color:#14532d; font-weight:600; margin-top:4px;">STAND DOWN: ${mp.nameAge} has been FOUND SAFE. Thank you to all residents, CPF patrollers, and SAPS.</p>
+            <div class="time">Photo wiped for privacy • Auto-removes in ~${hrsLeft}h</div>
+          </div>
+        `;
+
+        admList.innerHTML += `
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #16a34a; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:0.82rem; color:#15803d;">✅ FOUND SAFE: ${mp.nameAge}</div>
+              <div style="font-size:0.72rem; color:#166534;">Auto-clears in ~${hrsLeft} hrs</div>
+            </div>
+            <button onclick="removeMissingEntry(${mp.id})" style="background:#fff; border:1px solid #bbf7d0; color:#15803d; padding:6px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+              🗑️ Dismiss Now
+            </button>
+          </div>
+        `;
+      }
+    });
+  }
+
   function renderBanner() {
     const b = appState.banner;
     const bannerBox = document.getElementById("officialBannerBox");
     const bannerTag = document.getElementById("liveBannerTag");
     const bannerText = document.getElementById("liveBannerText");
-    const bannerPhoto = document.getElementById("liveBannerPhoto");
-    const bannerPhotoWrap = document.getElementById("bannerPhotoWrap");
-    const bannerAction = document.getElementById("bannerActionArea");
-    const bannerCallBtn = document.getElementById("bannerCallBtn");
-    const mpFoundBtn = document.getElementById("mpFoundBtn");
 
     if (b.mode === "hidden" || !b.text) {
       bannerBox.classList.add("hidden");
-      if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
       return;
     }
 
@@ -1010,47 +1082,12 @@
     bannerText.innerText = b.text;
     document.getElementById("liveBannerTime").innerText = b.time;
 
-    if (b.mode === "missing") {
-      bannerBox.style.background = "#fef2f2";
-      bannerBox.style.borderColor = "#fecaca";
-      bannerBox.style.borderLeftColor = "#dc2626";
-      bannerTag.style.color = "#dc2626";
-      bannerText.style.color = "#7f1d1d";
-      bannerText.style.fontWeight = "600";
-
-      if (b.photo) {
-        bannerPhoto.src = b.photo;
-        bannerPhotoWrap.classList.remove("hidden");
-      } else {
-        bannerPhotoWrap.classList.add("hidden");
-      }
-
-      const cleanPhone = (b.contact || "10111").replace(/[^0-9+]/g, "");
-      bannerCallBtn.href = `tel:${cleanPhone}`;
-      bannerCallBtn.innerText = `📞 Spotted? Call ${b.contact || "10111"}`;
-      bannerAction.classList.remove("hidden");
-      if (mpFoundBtn) mpFoundBtn.classList.remove("hidden");
-    } else if (b.mode === "found") {
-      bannerBox.style.background = "#f0fdf4";
-      bannerBox.style.borderColor = "#bbf7d0";
-      bannerBox.style.borderLeftColor = "#16a34a";
-      bannerTag.style.color = "#16a34a";
-      bannerText.style.color = "#14532d";
-      bannerText.style.fontWeight = "600";
-      bannerPhotoWrap.classList.add("hidden");
-      bannerAction.classList.add("hidden");
-      if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
-    } else {
-      bannerBox.style.background = "#eff6ff";
-      bannerBox.style.borderColor = "#bfdbfe";
-      bannerBox.style.borderLeftColor = "#0284c7";
-      bannerTag.style.color = "#0284c7";
-      bannerText.style.color = "#1e3a8a";
-      bannerText.style.fontWeight = "400";
-      bannerPhotoWrap.classList.add("hidden");
-      bannerAction.classList.add("hidden");
-      if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
-    }
+    bannerBox.style.background = "#eff6ff";
+    bannerBox.style.borderColor = "#bfdbfe";
+    bannerBox.style.borderLeftColor = "#0284c7";
+    bannerTag.style.color = "#0284c7";
+    bannerText.style.color = "#1e3a8a";
+    bannerText.style.fontWeight = "400";
   }
 
   function renderAuditTable() {
@@ -1113,10 +1150,7 @@
         mode: "normal",
         tag: "📢 Verified Ward & CPF Update",
         text: text,
-        time: "Updated just now • Official Ward & CPF Command",
-        photo: "",
-        contact: "",
-        mpName: ""
+        time: "Updated just now • Official Ward & CPF Command"
       };
       renderBanner();
       await saveToCloud();
@@ -1132,6 +1166,7 @@
   }
 
   function renderAll() {
+    renderMissingPersons();
     renderBanner();
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
