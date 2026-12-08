@@ -619,16 +619,17 @@
     const item = clusters.find(c => c.id === id);
     if (!item) return;
 
+    const isSafety = item.category === "safety";
     auditLogs.unshift({
       id: Date.now(),
       asset: `${item.section} — ${item.issue}`,
       failures: `${item.count} ward reports`,
       downtime: "Active / Ongoing",
-      priority: item.category === "safety" || item.count >= 50 ? "CRITICAL" : "HIGH"
+      priority: isSafety || item.count >= 50 ? "CRITICAL" : "HIGH"
     });
 
     renderAuditTable();
-    showToast("📊 Added to Council & SAPS Audit Log!");
+    showToast(isSafety ? "🚨 Added to SAPS & CPF Hotspot Audit!" : "📊 Added to Municipal Council Audit!");
   }
 
   function addAuditEntry() {
@@ -648,7 +649,7 @@
     document.getElementById("auditDownInput").value = "";
 
     renderAuditTable();
-    showToast("✅ Added to Council Audit Table");
+    showToast("✅ Added to Audit Table");
   }
 
   function removeAuditEntry(id) {
@@ -769,6 +770,10 @@
         statusColor = "var(--power)";
       }
 
+      const auditBtnLabel = isSafety
+        ? "🚨 Log to SAPS & CPF Audit"
+        : "📊 Log to Municipal Council Audit";
+
       resList.innerHTML += `
         <div class="cluster-item" style="${borderStyle}">
           <div class="cluster-header">
@@ -816,7 +821,7 @@
             />
           </div>
           <button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(${c.id})">
-            📊 Log to Council & SAPS Audit
+            ${auditBtnLabel}
           </button>
         </div>
       `;
