@@ -977,7 +977,7 @@
       '<body style="font-family:Arial,sans-serif; padding:32px; color:#0f172a; max-width:800px; margin:auto;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f172a; padding-bottom:14px; margin-bottom:18px;">' +
           '<div style="display:flex; align-items:center; gap:14px;">' +
-            '<img src="logo.jpeg" onerror="this.style.display=\'none\'" style="height:68px; width:auto;" />' +
+                 '<img src="' + new URL("logo.jpeg", window.location.href).href + '" onerror="this.style.display=\'none\'" style="height:68px; width:auto;" />' +
             '<div>' +
               '<div style="font-size:18px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase;">City of uMhlathuze</div>' +
               '<div style="font-size:13px; font-weight:700; color:#1e40af;">Office of the Ward Councillor • eSikhaleni</div>' +
@@ -1024,7 +1024,7 @@
     win.document.write(buildReportHTML(today));
     win.document.close();
     win.focus();
-    win.print();
+        setTimeout(() => { win.print(); }, 400);
   }
 
   function exportCouncilWord() {
