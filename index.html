@@ -298,29 +298,27 @@
 <div class="container">
 
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
-     <div id="viewResident">
+      <div id="viewResident">
 
-    <!-- 1-Tap Emergency Helplines (SAPS & GBV) -->
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;">
-      <a href="tel:10111" style="background:#dc2626; color:#fff; text-decoration:none; padding:10px; border-radius:10px; font-size:0.78rem; font-weight:800; text-align:center; display:block;">
-        🚓 Call SAPS: 10111
-      </a>
-      <a href="tel:0800428428" style="background:#7e22ce; color:#fff; text-decoration:none; padding:10px; border-radius:10px; font-size:0.78rem; font-weight:800; text-align:center; display:block;">
-        🆘 GBV Helpline: 0800 428 428
-      </a>
+    <!-- 1-Tap Emergency Helplines -->
+    <div class="sos-strip">
+      <a href="tel:10111" class="sos-btn sos-saps">🚓 SAPS: 10111</a>
+      <a href="tel:0800428428" class="sos-btn sos-gbv">🆘 GBV: 0800 428 428</a>
     </div>
 
-    <!-- Verified Update / Missing Person Banner from Councillor / CPF -->
+    <!-- Verified Update / Missing Person Banner -->
     <div class="official-banner" id="officialBannerBox">
       <div class="tag" id="liveBannerTag">📢 Verified Ward & CPF Update</div>
       
-      <!-- Photo + Details Flex Row -->
       <div style="display:flex; gap:12px; align-items:flex-start; margin-top:6px;">
-        <img id="liveBannerPhoto" src="" alt="Missing Person Photo" class="hidden" style="width:88px; height:105px; object-fit:cover; border-radius:8px; border:2px solid #dc2626; flex-shrink:0;" />
+        <div style="position:relative; flex-shrink:0;" id="bannerPhotoWrap" class="hidden">
+          <img id="liveBannerPhoto" src="" alt="Missing Person Photo" onclick="openPhotoZoom()" style="width:86px; height:104px; object-fit:cover; border-radius:10px; border:2px solid #dc2626; cursor:zoom-in;" />
+          <span style="display:block; text-align:center; font-size:0.62rem; font-weight:800; color:#dc2626; margin-top:2px;">🔍 Tap to zoom</span>
+        </div>
         <div style="flex:1;">
           <p id="liveBannerText" style="white-space: pre-line; margin-top:0;">Loading live ward feed...</p>
           <div id="bannerActionArea" class="hidden" style="margin-top:8px;">
-            <a id="bannerCallBtn" href="tel:10111" style="display:inline-block; background:#dc2626; color:#fff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:0.78rem; font-weight:800;">
+            <a id="bannerCallBtn" href="tel:10111" style="display:inline-block; background:#dc2626; color:#fff; text-decoration:none; padding:7px 12px; border-radius:9px; font-size:0.78rem; font-weight:800;">
               📞 Spotted? Call CPF / SAPS Immediately
             </a>
           </div>
@@ -330,14 +328,14 @@
       <div class="time" id="liveBannerTime">Syncing with Ward Database...</div>
     </div>
 
-    <!-- 5-Second Quick Report Form -->
+    <!-- 5-Second Quick Report Form with Category Tabs -->
     <div class="card">
       <div class="card-title">
-        <span>Log Utility or Safety Alert (5 Secs)</span>
-        <span style="font-size:0.72rem; color:var(--success); font-weight:700;">● Live Cloud Sync</span>
+        <span>Log Alert in 5 Seconds</span>
+        <span style="font-size:0.7rem; color:var(--success); font-weight:800;">● Live Sync</span>
       </div>
 
-      <label for="resSection">1. Select Your Section / Area</label>
+      <label for="resSection">1. Your Section / Area</label>
       <select id="resSection">
         <option value="H-Section (eSikhawini)">H-Section (eSikhawini)</option>
         <option value="J-Section (eSikhawini)">J-Section (eSikhawini)</option>
@@ -347,9 +345,15 @@
         <option value="Gobandlovu">Gobandlovu</option>
       </select>
 
-      <label>2. Tap the Utility or Safety Emergency</label>
-      <div class="issue-grid">
-        <!-- Utilities -->
+      <label>2. Choose Category & Tap Problem</label>
+      <div class="cat-tabs">
+        <button type="button" class="cat-tab active" onclick="filterIssueTab('utilities', this)">⚡ Power & Water</button>
+        <button type="button" class="cat-tab" onclick="filterIssueTab('safety', this)">🚨 Crime & Safety</button>
+        <button type="button" class="cat-tab" onclick="filterIssueTab('infra', this)">💡 Lights & Roads</button>
+      </div>
+
+      <!-- Tab 1: Power & Water -->
+      <div class="issue-grid" id="grid-utilities">
         <div class="issue-option selected-power" onclick="selectIssue('Power Outage (Transformer)', 'power', this)">
           <span class="icon">⚡</span>
           <span class="lbl">Power Out</span>
@@ -366,8 +370,10 @@
           <span class="icon">🌊</span>
           <span class="lbl">Burst Pipe</span>
         </div>
+      </div>
 
-        <!-- Safety, Crime & GBV -->
+      <!-- Tab 2: Crime & Safety -->
+      <div class="issue-grid hidden" id="grid-safety">
         <div class="issue-option" onclick="selectIssue('Housebreaking / Theft Alert', 'safety', this)">
           <span class="icon">🏠</span>
           <span class="lbl">Housebreaking / Theft</span>
@@ -380,13 +386,17 @@
           <span class="icon">🚨</span>
           <span class="lbl">Cable Theft / Crime</span>
         </div>
-        <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'infra', this)">
-          <span class="icon">💡</span>
-          <span class="lbl">Dark Streetlights</span>
-        </div>
         <div class="issue-option" onclick="selectIssue('Flooded Bridge / Road Hazard', 'safety', this)">
           <span class="icon">🌧️</span>
           <span class="lbl">Flood / Road Hazard</span>
+        </div>
+      </div>
+
+      <!-- Tab 3: Streetlights & Roads -->
+      <div class="issue-grid hidden" id="grid-infra">
+        <div class="issue-option" onclick="selectIssue('Broken Streetlights (Dark Zone)', 'infra', this)">
+          <span class="icon">💡</span>
+          <span class="lbl">Dark Streetlights</span>
         </div>
         <div class="issue-option" onclick="selectIssue('Fallen Live Power Line', 'infra', this)">
           <span class="icon">⚡</span>
@@ -403,8 +413,8 @@
     <!-- Live Community Status Summary -->
     <div class="card">
       <div class="card-title">
-        <span>Live Section Status (Grouped)</span>
-        <span style="font-size:0.72rem; color:var(--accent);">Auto-Synced</span>
+        <span>Live Ward Feed (Grouped)</span>
+        <span style="font-size:0.7rem; color:var(--accent); font-weight:700;">Auto-Synced</span>
       </div>
       <div id="residentStatusList"></div>
     </div>
@@ -412,12 +422,12 @@
 
   <!-- ==================== 2. COUNCILLOR PIN LOCK SCREEN ==================== -->
   <div id="viewPinLock" class="hidden">
-    <div class="card" style="text-align:center; padding:24px 16px;">
-      <div style="font-size:2rem; margin-bottom:8px;">🔐</div>
+    <div class="card" style="text-align:center; padding:28px 16px;">
+      <div style="font-size:2.2rem; margin-bottom:8px;">🔐</div>
       <div class="card-title" style="justify-content:center; margin-bottom:6px;">Councillor, CPF & Municipal Access</div>
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Enter Ward Admin PIN to manage live utility faults, missing person alerts, and WhatsApp broadcasts. (PIN: <strong>1234</strong>)</p>
-      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="Enter 4-digit PIN" style="text-align:center; font-size:1.2rem; letter-spacing:6px; max-width:200px; margin:0 auto;" />
-      <button class="btn btn-primary" style="max-width:200px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:8px; max-width:190px; margin:0 auto;" />
+      <button class="btn btn-primary" style="max-width:190px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
     </div>
   </div>
 
@@ -443,35 +453,35 @@
     <!-- DEDICATED MISSING PERSONS & VULNERABLE RESIDENTS BROADCAST -->
     <div class="card" style="border: 2px solid #fca5a5; background: #fffafa;">
       <div class="card-title" style="color: var(--danger);">
-        <span>🚨 Missing Person / Vulnerable Resident Alert</span>
+        <span>🚨 Missing Person / Vulnerable Alert</span>
         <span class="badge-crit">Live Broadcast</span>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
         Upload a clear photo & details—syncs immediately to every resident's phone across the ward:
       </p>
 
-      <label for="mpPhotoInput" style="margin-top:0;">1. Upload Recent Clear Photo (Auto-Compressed for Mobile)</label>
-      <div style="display:flex; gap:10px; align-items:center; background:#fff; border:1px dashed #fca5a5; padding:8px; border-radius:10px;">
-        <img id="mpPhotoPreview" src="" alt="Preview" class="hidden" style="width:54px; height:64px; object-fit:cover; border-radius:6px; border:1px solid #cbd5e1;" />
-        <input type="file" id="mpPhotoInput" accept="image/*" onchange="previewMissingPhoto(event)" style="border:none; padding:4px; font-size:0.8rem;" />
+      <label for="mpPhotoInput" style="margin-top:0;">1. Upload Recent Clear Photo (Auto-Compressed)</label>
+      <div style="display:flex; gap:10px; align-items:center; background:#fff; border:1.5px dashed #fca5a5; padding:8px; border-radius:11px;">
+        <img id="mpPhotoPreview" src="" alt="Preview" class="hidden" style="width:54px; height:64px; object-fit:cover; border-radius:7px; border:1px solid #cbd5e1;" />
+        <input type="file" id="mpPhotoInput" accept="image/*" onchange="previewMissingPhoto(event)" style="border:none; padding:4px; font-size:0.8rem; background:transparent;" />
       </div>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
         <div>
           <label for="mpNameAge" style="margin-top:0;">2. Name & Age</label>
-          <input type="text" id="mpNameAge" placeholder="e.g. Gogo Thandiwe (74)" style="padding:8px 10px; font-size:0.85rem;" />
+          <input type="text" id="mpNameAge" placeholder="e.g. Gogo Thandiwe (74)" style="padding:9px 10px; font-size:0.84rem;" />
         </div>
         <div>
-          <label for="mpLastSeen" style="margin-top:0;">3. Last Seen Location & Time</label>
-          <input type="text" id="mpLastSeen" placeholder="e.g. J-Sec Hall at 14:30" style="padding:8px 10px; font-size:0.85rem;" />
+          <label for="mpLastSeen" style="margin-top:0;">3. Last Seen & Time</label>
+          <input type="text" id="mpLastSeen" placeholder="e.g. J-Sec Hall at 14:30" style="padding:9px 10px; font-size:0.84rem;" />
         </div>
       </div>
 
       <label for="mpClothing">4. Clothing / Identifying Features</label>
-      <input type="text" id="mpClothing" placeholder="e.g. Wearing blue doek, navy cardigan, black skirt" style="padding:8px 10px; font-size:0.85rem;" />
+      <input type="text" id="mpClothing" placeholder="e.g. Wearing blue doek, navy cardigan, black skirt" style="padding:9px 10px; font-size:0.84rem;" />
 
       <label for="mpContact">5. Verified CPF / SAPS Contact Number</label>
-      <input type="tel" id="mpContact" placeholder="e.g. 082 555 0199 (CPF Sector Lead) or 10111" style="padding:8px 10px; font-size:0.85rem;" />
+      <input type="tel" id="mpContact" placeholder="e.g. 082 555 0199 (CPF Sector Lead) or 10111" style="padding:9px 10px; font-size:0.84rem;" />
 
       <button class="btn" style="background: var(--danger); color: #fff; margin-top: 12px;" onclick="publishMissingPersonAlert()">
         🚨 Broadcast Live Alert & Copy for WhatsApp
@@ -512,8 +522,8 @@
         Timestamped infrastructure & safety hotspot log for uMhlathuze Council & SAPS:
       </p>
 
-      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px;">
-        <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure or Safety Hotspot</div>
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:11px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:0.75rem; font-weight:800; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure or Safety Hotspot</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
           <input type="text" id="auditAssetInput" placeholder="Asset/Zone (e.g. H-Sec High Mast)" style="padding:7px 9px; font-size:0.8rem;" />
           <input type="text" id="auditFailInput" placeholder="Incidents (e.g. 5x break-ins)" style="padding:7px 9px; font-size:0.8rem;" />
@@ -524,7 +534,7 @@
             <option value="HIGH">Priority: HIGH</option>
           </select>
         </div>
-        <button class="btn btn-primary" style="padding:8px; font-size:0.8rem; margin-top:8px;" onclick="addAuditEntry()">
+        <button class="btn btn-primary" style="padding:9px; font-size:0.8rem; margin-top:8px;" onclick="addAuditEntry()">
           Add to Council Audit Log
         </button>
       </div>
@@ -548,6 +558,12 @@
     </div>
 
   </div>
+</div>
+
+<!-- Full-Screen Photo Lightbox -->
+<div id="photoZoomModal" class="photo-modal hidden" onclick="closePhotoZoom()">
+  <img id="zoomedImg" src="" alt="Full-screen Missing Person Photo" />
+  <button type="button" onclick="closePhotoZoom()">✕ Close Photo</button>
 </div>
 
 <div class="toast" id="toastBox"></div>
@@ -619,6 +635,33 @@
       { id: 103, asset: "J-Sec 600mm Main Valve", failures: "Daily 06-20h", downtime: "420 hrs", priority: "CRITICAL" }
     ]
   };
+
+  function filterIssueTab(tabName, btnEl) {
+    document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+    btnEl.classList.add("active");
+
+    document.getElementById("grid-utilities").classList.add("hidden");
+    document.getElementById("grid-safety").classList.add("hidden");
+    document.getElementById("grid-infra").classList.add("hidden");
+
+    const activeGrid = document.getElementById("grid-" + tabName);
+    activeGrid.classList.remove("hidden");
+
+    // Auto-select the first option inside the newly opened tab
+    const firstOption = activeGrid.querySelector(".issue-option");
+    if (firstOption) firstOption.click();
+  }
+
+  function openPhotoZoom() {
+    const src = document.getElementById("liveBannerPhoto").src;
+    if (!src) return;
+    document.getElementById("zoomedImg").src = src;
+    document.getElementById("photoZoomModal").classList.remove("hidden");
+  }
+
+  function closePhotoZoom() {
+    document.getElementById("photoZoomModal").classList.add("hidden");
+  }
 
   async function syncFromCloud() {
     try {
@@ -772,13 +815,13 @@
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxWidth = 280;
+        const maxWidth = 320;
         const scale = maxWidth / img.width;
         canvas.width = maxWidth;
         canvas.height = img.height * scale;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        uploadedMissingPhotoData = canvas.toDataURL("image/jpeg", 0.72);
+        uploadedMissingPhotoData = canvas.toDataURL("image/jpeg", 0.75);
         previewImg.src = uploadedMissingPhotoData;
         previewImg.classList.remove("hidden");
         showToast("📸 Photo compressed & ready for live broadcast");
@@ -933,6 +976,7 @@
     const bannerTag = document.getElementById("liveBannerTag");
     const bannerText = document.getElementById("liveBannerText");
     const bannerPhoto = document.getElementById("liveBannerPhoto");
+    const bannerPhotoWrap = document.getElementById("bannerPhotoWrap");
     const bannerAction = document.getElementById("bannerActionArea");
     const bannerCallBtn = document.getElementById("bannerCallBtn");
     const mpFoundBtn = document.getElementById("mpFoundBtn");
@@ -942,7 +986,8 @@
     document.getElementById("liveBannerTime").innerText = b.time;
 
     if (b.mode === "missing") {
-      bannerBox.style.background = "#fee2e2";
+      bannerBox.style.background = "#fef2f2";
+      bannerBox.style.borderColor = "#fecaca";
       bannerBox.style.borderLeftColor = "#dc2626";
       bannerTag.style.color = "#dc2626";
       bannerText.style.color = "#7f1d1d";
@@ -950,9 +995,9 @@
 
       if (b.photo) {
         bannerPhoto.src = b.photo;
-        bannerPhoto.classList.remove("hidden");
+        bannerPhotoWrap.classList.remove("hidden");
       } else {
-        bannerPhoto.classList.add("hidden");
+        bannerPhotoWrap.classList.add("hidden");
       }
 
       const cleanPhone = (b.contact || "10111").replace(/[^0-9+]/g, "");
@@ -961,21 +1006,23 @@
       bannerAction.classList.remove("hidden");
       if (mpFoundBtn) mpFoundBtn.classList.remove("hidden");
     } else if (b.mode === "found") {
-      bannerBox.style.background = "#dcfce7";
+      bannerBox.style.background = "#f0fdf4";
+      bannerBox.style.borderColor = "#bbf7d0";
       bannerBox.style.borderLeftColor = "#16a34a";
       bannerTag.style.color = "#16a34a";
       bannerText.style.color = "#14532d";
       bannerText.style.fontWeight = "600";
-      bannerPhoto.classList.add("hidden");
+      bannerPhotoWrap.classList.add("hidden");
       bannerAction.classList.add("hidden");
       if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
     } else {
       bannerBox.style.background = "#eff6ff";
+      bannerBox.style.borderColor = "#bfdbfe";
       bannerBox.style.borderLeftColor = "#0284c7";
       bannerTag.style.color = "#0284c7";
       bannerText.style.color = "#1e3a8a";
       bannerText.style.fontWeight = "400";
-      bannerPhoto.classList.add("hidden");
+      bannerPhotoWrap.classList.add("hidden");
       bannerAction.classList.add("hidden");
       if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
     }
@@ -1078,13 +1125,15 @@
       const isInfra = c.category === "infra";
 
       let borderStyle = "";
-      let statusColor = "var(--accent)";
+      let badgeStyle = "background:#eff6ff; color:var(--accent);";
       if (isSafety) {
-        borderStyle = "border-left: 4px solid var(--danger); background: #fff5f5;";
-        statusColor = "var(--danger)";
+        borderStyle = "border-left: 4px solid var(--danger); background: #fffafa;";
+        badgeStyle = "background:#fee2e2; color:#b91c1c;";
       } else if (isInfra) {
-        borderStyle = "border-left: 4px solid var(--power); background: #fffbeb;";
-        statusColor = "var(--power)";
+        borderStyle = "border-left: 4px solid var(--power); background: #fffdf5;";
+        badgeStyle = "background:#fef3c7; color:#92400e;";
+      } else if (c.status.includes("Restored") || c.status.includes("Safe")) {
+        badgeStyle = "background:#dcfce7; color:#15803d;";
       }
 
       const auditBtnLabel = isSafety
@@ -1098,7 +1147,7 @@
             <span class="count-pill">${c.count} reports</span>
           </div>
           <div class="cluster-meta">📍 ${c.landmark} • Updated ${c.updated}</div>
-          <div style="font-size:0.8rem; font-weight:700; color:${statusColor};">Status: ${c.status}</div>
+          <span class="status-badge" style="${badgeStyle}">${c.status}</span>
         </div>
       `;
 
