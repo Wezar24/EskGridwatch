@@ -339,7 +339,7 @@
       </button>
     </div>
 
-    <!-- Monthly Repeat-Failure Council Evidence -->
+       <!-- Monthly Repeat-Failure Council Evidence -->
     <div class="card">
       <div class="card-title">
         <span>📊 Council Capital Budget Evidence Log</span>
@@ -348,6 +348,25 @@
       <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
         Timestamped infrastructure failure log for uMhlathuze Council & Technical Services:
       </p>
+
+      <!-- Quick Add Form for Councillor -->
+      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:6px;">+ Log Repeat Infrastructure Failure</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+          <input type="text" id="auditAssetInput" placeholder="Asset (e.g. H-Sec Pump #2)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditFailInput" placeholder="Failures (e.g. 3x in 30d)" style="padding:7px 9px; font-size:0.8rem;" />
+          <input type="text" id="auditDownInput" placeholder="Downtime (e.g. 48 hrs)" style="padding:7px 9px; font-size:0.8rem;" />
+          <select id="auditPriorityInput" style="padding:7px 9px; font-size:0.8rem;">
+            <option value="REPLACE">Priority: REPLACE</option>
+            <option value="CRITICAL">Priority: CRITICAL</option>
+            <option value="HIGH">Priority: HIGH</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="padding:8px; font-size:0.8rem; margin-top:8px;" onclick="addAuditEntry()">
+          Add to Council Audit Log
+        </button>
+      </div>
+
       <table>
         <thead>
           <tr>
@@ -355,31 +374,14 @@
             <th>Failures</th>
             <th>Downtime</th>
             <th>Priority</th>
+            <th></th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><strong>H-Sec Transformer #4</strong></td>
-            <td>4x in 60d</td>
-            <td>142 hrs</td>
-            <td><span class="badge-crit">REPLACE</span></td>
-          </tr>
-          <tr>
-            <td><strong>J-Sec 600mm Main Valve</strong></td>
-            <td>Daily 06-20h</td>
-            <td>420 hrs</td>
-            <td><span class="badge-crit">CRITICAL</span></td>
-          </tr>
-          <tr>
-            <td><strong>KwaDlangezwa Mini-Sub 2</strong></td>
-            <td>2x in 30d</td>
-            <td>54 hrs</td>
-            <td><span class="badge-crit">HIGH</span></td>
-          </tr>
-        </tbody>
+        <tbody id="auditTableBody"></tbody>
       </table>
-      <button class="btn btn-outline" onclick="showToast('📄 Council Audit CSV downloaded for Municipal Technical Services!')">
-        ⬇️ Export Official Municipal Report (CSV / PDF)
+
+      <button class="btn btn-outline" onclick="exportCouncilCSV()">
+        ⬇️ Export Official Municipal Report (Real Excel / CSV)
       </button>
     </div>
 
@@ -421,6 +423,12 @@
       status: "Ticket #UMH-8841 Logged",
       updated: "1 hr ago"
     }
+  ];
+
+  let auditLogs = [
+    { id: 101, asset: "H-Sec Transformer #4", failures: "4x in 60d", downtime: "142 hrs", priority: "REPLACE" },
+    { id: 102, asset: "J-Sec 600mm Main Valve", failures: "Daily 06-20h", downtime: "420 hrs", priority: "CRITICAL" },
+    { id: 103, asset: "KwaDlangezwa Mini-Sub 2", failures: "2x in 30d", downtime: "54 hrs", priority: "HIGH" }
   ];
 
   function switchMode(mode) {
@@ -521,6 +529,105 @@
     }
   }
 
+  function promoteClusterToAudit(id) {
+    const item = clusters.find(c => c.id === id);
+    if (!item) return;
+
+    auditLogs.unshift({
+      id: Date.now(),
+      asset: `${item.section} (${item.landmark})`,
+      failures: `${item.count} resident reports`,
+      downtime: "Active / Ongoing",
+      priority: item.count >= 50 ? "CRITICAL" : "HIGH"
+    });
+
+    renderAuditTable();
+    showToast("📊 Added to Council Capital Budget Log!");
+  }
+
+  function addAuditEntry() {
+    const asset = document.getElementById("auditAssetInput").value.trim();
+    const failures = document.getElementById("auditFailInput").value.trim() || "1x logged";
+    const downtime = document.getElementById("auditDownInput").value.trim() || "TBD";
+    const priority = document.getElementById("auditPriorityInput").value;
+
+    if (!asset) {
+      showToast("⚠️ Please enter an Asset or Zone name first");
+      return;
+    }
+
+    auditLogs.unshift({
+      id: Date.now(),
+      asset,
+      failures,
+      downtime,
+      priority
+    });
+
+    document.getElementById("auditAssetInput").value = "";
+    document.getElementById("auditFailInput").value = "";
+    document.getElementById("auditDownInput").value = "";
+
+    renderAuditTable();
+    showToast("✅ Added to Council Audit Table");
+  }
+
+  function removeAuditEntry(id) {
+    auditLogs = auditLogs.filter(a => a.id !== id);
+    renderAuditTable();
+    showToast("🗑️ Audit entry removed");
+  }
+
+  function renderAuditTable() {
+    const tbody = document.getElementById("auditTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    auditLogs.forEach(row => {
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${row.asset}</strong></td>
+          <td>${row.failures}</td>
+          <td>${row.downtime}</td>
+          <td><span class="badge-crit">${row.priority}</span></td>
+          <td style="text-align:right;">
+            <button onclick="removeAuditEntry(${row.id})" style="border:none; background:none; color:var(--muted); cursor:pointer; font-weight:700;" title="Remove row">✕</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function exportCouncilCSV() {
+    const today = new Date().toISOString().slice(0, 10);
+    let csv = "eSIKHALENI GRIDWATCH - OFFICIAL MUNICIPAL EVIDENCE REPORT\n";
+    csv += `Generated Date,${today}\n\n`;
+
+    csv += "SECTION 1: CAPITAL BUDGET REPEAT-FAILURE AUDIT\n";
+    csv += "Asset / Zone,Failures,Downtime,Priority\n";
+    auditLogs.forEach(r => {
+      csv += `"${r.asset}","${r.failures}","${r.downtime}","${r.priority}"\n`;
+    });
+
+    csv += "\nSECTION 2: ACTIVE WARD FAULT CLUSTERS\n";
+    csv += "Section,Issue Type,Resident Reports,Landmark,Current Status,Last Updated\n";
+    clusters.forEach(c => {
+      csv += `"${c.section}","${c.issue}",${c.count},"${c.landmark}","${c.status}","${c.updated}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `eSikhaleni-Council-Audit-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast("📄 Downloaded eSikhaleni-Council-Audit-" + today + ".csv!");
+  }
+
   function publishAndCopyWhatsApp() {
     let text = document.getElementById("adminNoticeInput").value.trim();
 
@@ -592,12 +699,16 @@
               title="Set ETA / Valve Time"
             />
           </div>
+          <button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(${c.id})">
+            📊 Log to Council Capital Audit
+          </button>
         </div>
       `;
     });
 
     document.getElementById("kpiTotalReports").innerText = totalReports;
     document.getElementById("kpiActiveClusters").innerText = clusters.length;
+    renderAuditTable();
   }
 
   function showToast(msg) {
