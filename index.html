@@ -498,20 +498,32 @@
     showToast("✅ Report grouped into " + section + "!");
   }
 
-  function updateClusterStatus(id, newStatus) {
+  function updateClusterStatus(id) {
     const item = clusters.find(c => c.id === id);
-    if (item) {
-      item.status = newStatus;
+    const selectEl = document.getElementById(`status-select-${id}`);
+    const timeEl = document.getElementById(`status-time-${id}`);
+
+    if (item && selectEl && timeEl) {
+      const baseStatus = selectEl.value;
+      const chosenTime = timeEl.value || "11:00";
+
+      if (baseStatus === "Crew Dispatched") {
+        item.status = `Crew Dispatched (ETA ${chosenTime})`;
+      } else if (baseStatus === "Valve Throttled") {
+        item.status = `Valve Throttled (Opens ${chosenTime})`;
+      } else {
+        item.status = baseStatus;
+      }
+
       item.updated = "Just now";
       renderLists();
-      showToast("✅ Status updated to: " + newStatus);
+      showToast("✅ Status updated to: " + item.status);
     }
   }
 
   function publishAndCopyWhatsApp() {
     let text = document.getElementById("adminNoticeInput").value.trim();
 
-    // Auto-build summary if box is left blank
     if (!text) {
       text = clusters.map(c => `• ${c.section}: ${c.issue} (${c.count} reports) — ${c.status}`).join("\n");
     } else {
@@ -519,7 +531,6 @@
       document.getElementById("liveBannerTime").innerText = "Updated just now • Official Ward Command";
     }
 
-    // Automatically uses your real live URL
     const liveUrl = window.location.href;
     const waMessage = `*📢 OFFICIAL WARD UTILITY UPDATE*\n${text}\n\n_Log your street in 5 secs (no app download needed):_\n${liveUrl}`;
 
@@ -540,6 +551,10 @@
     clusters.forEach(c => {
       totalReports += c.count;
 
+      const timeMatch = c.status.match(/(\d{2}:\d{2})/);
+      const currentTime = timeMatch ? timeMatch[1] : "11:00";
+      const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve");
+
       resList.innerHTML += `
         <div class="cluster-item">
           <div class="cluster-header">
@@ -559,13 +574,23 @@
           </div>
           <div class="cluster-meta"><strong>${c.issue}</strong> • 📍 ${c.landmark}</div>
           <div class="status-row">
-            <select class="status-select" onchange="updateClusterStatus(${c.id}, this.value)">
-              <option ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
-              <option ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
-              <option ${c.status.includes('Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA 15:00)</option>
-              <option ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens 21:00)</option>
-              <option ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
+            <select id="status-select-${c.id}" class="status-select" style="flex: 1;" onchange="updateClusterStatus(${c.id})">
+              <option value="Reported • Pending Triage" ${c.status.includes('Reported') ? 'selected' : ''}>Reported • Pending Triage</option>
+              <option value="Ticket #UMH-8841 Logged" ${c.status.includes('Ticket') ? 'selected' : ''}>Ticket #UMH-8841 Logged</option>
+              <option value="Crew Dispatched" ${c.status.includes('Dispatched') ? 'selected' : ''}>Crew Dispatched (ETA)</option>
+              <option value="Valve Throttled" ${c.status.includes('Valve') ? 'selected' : ''}>Valve Throttled (Opens)</option>
+              <option value="✅ Power / Water Restored" ${c.status.includes('Restored') ? 'selected' : ''}>✅ Power / Water Restored</option>
             </select>
+            <input
+              type="time"
+              id="status-time-${c.id}"
+              class="status-select"
+              style="width: 105px; ${usesTime ? '' : 'opacity: 0.45;'}"
+              value="${currentTime}"
+              ${usesTime ? '' : 'disabled'}
+              onchange="updateClusterStatus(${c.id})"
+              title="Set ETA / Valve Time"
+            />
           </div>
         </div>
       `;
