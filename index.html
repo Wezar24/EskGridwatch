@@ -510,6 +510,9 @@
       <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">
         Publish Live Update & Copy WhatsApp Message
       </button>
+      <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">
+        🗑️ Clear / Hide Top Notice Banner (Save Screen Space)
+      </button>
     </div>
 
     <!-- Monthly Repeat-Failure Council Evidence -->
@@ -647,7 +650,6 @@
     const activeGrid = document.getElementById("grid-" + tabName);
     activeGrid.classList.remove("hidden");
 
-    // Auto-select the first option inside the newly opened tab
     const firstOption = activeGrid.querySelector(".issue-option");
     if (firstOption) firstOption.click();
   }
@@ -898,6 +900,22 @@
     showToast("✅ Stand-Down Live Across All Phones & Photo Wiped!");
   }
 
+  async function clearTopBanner() {
+    appState.banner = {
+      mode: "hidden",
+      tag: "",
+      text: "",
+      time: "",
+      photo: "",
+      contact: "",
+      mpName: ""
+    };
+
+    renderBanner();
+    await saveToCloud();
+    showToast("🗑️ Top Notice Cleared — Screen Space Freed!");
+  }
+
   async function updateClusterStatus(id) {
     const item = appState.clusters.find(c => c.id === id);
     const selectEl = document.getElementById(`status-select-${id}`);
@@ -981,6 +999,13 @@
     const bannerCallBtn = document.getElementById("bannerCallBtn");
     const mpFoundBtn = document.getElementById("mpFoundBtn");
 
+    if (b.mode === "hidden" || !b.text) {
+      bannerBox.classList.add("hidden");
+      if (mpFoundBtn) mpFoundBtn.classList.add("hidden");
+      return;
+    }
+
+    bannerBox.classList.remove("hidden");
     bannerTag.innerText = b.tag;
     bannerText.innerText = b.text;
     document.getElementById("liveBannerTime").innerText = b.time;
