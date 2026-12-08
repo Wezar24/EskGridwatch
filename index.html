@@ -525,7 +525,11 @@
         <thead><tr><th>Asset / Hotspot</th><th>Incidents</th><th>Duration</th><th>Priority</th><th></th></tr></thead>
         <tbody id="auditTableBody"></tbody>
       </table>
-      
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:10px;">
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilPDF()">📄 PDF</button>
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilWord()">📝 Word</button>
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilCSV()">📊 Excel/CSV</button>
+      </div>
     </div>
   </div>
 </div>
