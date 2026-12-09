@@ -289,6 +289,12 @@
   </div>
 
   <!-- Switch between Resident WhatsApp Link View & Councillor Admin View -->
+    <div style="max-width:560px; margin:10px auto 0; display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(255,255,255,0.08); padding:6px 10px; border-radius:10px;">
+    <span style="font-size:0.74rem; font-weight:700; color:#cbd5e1;">📍 Select Ward:</span>
+    <select id="wardSelector" onchange="changeActiveWard()" style="width:auto; flex:1; max-width:240px; padding:5px 8px; font-size:0.78rem; font-weight:700; border-radius:8px; border:none; background:#fff; color:#0f172a;">
+      <option value="ward_14">Ward 14 (eSikhaleni H/J)</option>
+    </select>
+  </div
   <div class="mode-bar">
     <button class="mode-btn active" id="tabResident" onclick="switchMode('resident')">📱 Resident 5-Sec Link</button>
     <button class="mode-btn" id="tabAdmin" onclick="switchMode('admin')">🔒 Councillor Command</button>
@@ -445,13 +451,7 @@
       <span>Logged in as: Ward Councillor (Sole Verifier)</span>
       <button onclick="lockAdmin()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.7rem; cursor:pointer;">Lock</button>
     </div>
-  <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:space-between;">
-      <span style="font-size:0.75rem; font-weight:700; color:var(--primary);">🔑 Security PIN:</span>
-      <div style="display:flex; gap:6px;">
-        <input type="password" id="newPinInput" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="width:130px; padding:5px 8px; font-size:0.78rem;" />
-        <button type="button" onclick="updateCouncillorPin()" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:0.74rem; font-weight:700; cursor:pointer;">Save PIN</button>
-      </div>
-    </div>
+ 
     <div class="kpi-grid">
       <div class="kpi"><div class="num" id="kpiTotalReports">0</div><div class="desc">Live Reports</div></div>
       <div class="kpi"><div class="num" id="kpiActiveClusters">0</div><div class="desc">Grouped Alerts</div></div>
@@ -602,8 +602,9 @@
 <div class="toast" id="toastBox"></div>
 <script>
   const DB_HOST = "esk-gridwatch-default-rtdb.europe-west1.firebasedatabase.app";
-  const DB_URL = "https://" + DB_HOST + "/wardData.json";
-  const COUNCILLOR_PIN = "1234";
+   let currentWardId = localStorage.getItem("gridwatch_ward") || "ward_14";
+  function getWardDbUrl() { return "https://" + DB_HOST + "/wards/" + currentWardId + ".json"; }
+  function getRegistryUrl() { return "https://" + DB_HOST + "/wardsRegistry/" + currentWardId + ".json"; }
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
   let isCouncillorUnlocked = false;
@@ -682,7 +683,7 @@
 
   async function syncFromCloud() {
     try {
-      const res = await fetch(DB_URL);
+      const res = await fetch(getWardDbUrl());
       const data = await res.json();
       if (data && data.clusters) {
         appState.clusters = Array.isArray(data.clusters) ? data.clusters : Object.values(data.clusters);
@@ -708,7 +709,7 @@
 
   async function saveToCloud() {
     try {
-      await fetch(DB_URL, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appState) });
+      await fetch(getWardDbUrl(), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appState) });
     } catch (e) {}
   }
 
@@ -728,28 +729,64 @@
     renderAll();
   }
 
-   function unlockAdmin() {
-    const activePin = appState.councillorPin || COUNCILLOR_PIN;
-    if (document.getElementById("pinInput").value.trim() === activePin) {
+     function initWardSelector() {
+    const sel = document.getElementById("wardSelector");
+    if (!sel) return;
+    let opts = "";
+    for (let i = 1; i <= 34; i++) {
+      const id = "ward_" + i;
+      const label = i === 14 ? "Ward 14 (eSikhaleni H/J)" : "Ward " + i + " (uMhlathuze)";
+      opts += '<option value="' + id + '"' + (id === currentWardId ? " selected" : "") + '>' + label + '</option>';
+    }
+    sel.innerHTML = opts;
+  }
+
+  async function changeActiveWard() {
+    const sel = document.getElementById("wardSelector");
+    if (!sel) return;
+    currentWardId = sel.value;
+    localStorage.setItem("gridwatch_ward", currentWardId);
+    isCouncillorUnlocked = false;
+    switchMode("resident");
+    await syncFromCloud();
+    showToast("📍 Switched to " + sel.options[sel.selectedIndex].text);
+  }
+
+  async function unlockAdmin() {
+    const enteredPin = document.getElementById("pinInput").value.trim();
+    if (!enteredPin) { showToast("⚠️ Enter your 4-digit PIN"); return; }
+
+    try {
+      const res = await fetch(getRegistryUrl());
+      const reg = await res.json();
+      const today = new Date().toISOString().slice(0, 10);
+
+      // Fallback for initial Ward 14 before registry is populated
+      if (!reg && currentWardId === "ward_14" && enteredPin === "1234") {
+        isCouncillorUnlocked = true;
+        document.getElementById("pinInput").value = "";
+        switchMode("admin");
+        showToast("🔓 Ward Councillor Dashboard Unlocked");
+        return;
+      }
+
+      if (!reg || reg.pin !== enteredPin) {
+        showToast("❌ Incorrect Ward Councillor PIN");
+        return;
+      }
+
+      if (reg.status !== "active" || (reg.paidUntil && reg.paidUntil < today)) {
+        showToast("⛔ Ward Subscription Inactive — Contact GridWatch Billing");
+        return;
+      }
+
       isCouncillorUnlocked = true;
       document.getElementById("pinInput").value = "";
       switchMode("admin");
-      showToast("🔓 Ward Councillor Dashboard Unlocked");
-    } else {
-      showToast("❌ Incorrect Councillor PIN");
+      showToast("🔓 Unlocked: " + (reg.councillor || currentWardId.toUpperCase()));
+    } catch (e) {
+      showToast("⚠️ Network error verifying PIN");
     }
-  }
-
-  async function updateCouncillorPin() {
-    const newPin = document.getElementById("newPinInput").value.trim();
-    if (!/^\d{4}$/.test(newPin)) {
-      showToast("⚠️ Enter a valid 4-digit numeric PIN");
-      return;
-    }
-    appState.councillorPin = newPin;
-    document.getElementById("newPinInput").value = "";
-    await saveToCloud();
-    showToast("🔐 Councillor PIN Updated & Saved!");
   }
 
   async function publishJobOpportunity() {
@@ -1270,6 +1307,7 @@
     setTimeout(() => { box.style.display = "none"; }, 3500);
   }
 
+  initWardSelector();
   syncFromCloud();
   setInterval(syncFromCloud, 6000);
 </script>
