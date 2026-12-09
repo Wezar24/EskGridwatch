@@ -785,6 +785,13 @@
 
   async function unlockAdmin() {
     const enteredPin = document.getElementById("pinInput").value.trim();
+        const lockUntil = Number(localStorage.getItem("gw_pin_lock") || 0);
+    if (Date.now() < lockUntil) {
+      const secs = Math.ceil((lockUntil - Date.now()) / 1000);
+      showToast("🔒 Too many wrong PINs. Try again in " + secs + "s.");
+      return;
+    }
+
     if (!enteredPin) { showToast("⚠️ Enter your 4-digit PIN"); return; }
 
     try {
@@ -801,10 +808,19 @@
         return;
       }
 
-      if (!reg || reg.pin !== enteredPin) {
-        showToast("❌ Incorrect Ward Councillor PIN");
+           if (!reg || reg.pin !== enteredPin) {
+        const fails = Number(localStorage.getItem("gw_pin_fails") || 0) + 1;
+        localStorage.setItem("gw_pin_fails", String(fails));
+        if (fails >= 5) {
+          localStorage.setItem("gw_pin_lock", String(Date.now() + 60000));
+          localStorage.setItem("gw_pin_fails", "0");
+          showToast("🔒 5 wrong attempts — locked for 60 seconds.");
+          return;
+        }
+        showToast("❌ Incorrect Ward Councillor PIN (" + fails + "/5)");
         return;
       }
+
 
       if (reg.status !== "active" || (reg.paidUntil && reg.paidUntil < today)) {
         showToast("⛔ Ward Subscription Inactive — Contact GridWatch Billing");
@@ -949,6 +965,16 @@
   async function submitResidentReport() {
     const section = document.getElementById("resSection").value;
     const street = document.getElementById("resStreet").value.trim();
+        // Anti-Spam: 60-second cooldown per identical section + issue report
+    const spamKey = "gw_rep_" + currentWardId + "_" + section + "_" + selectedIssue;
+    const lastSent = Number(localStorage.getItem(spamKey) || 0);
+    const waitSec = Math.ceil((60000 - (Date.now() - lastSent)) / 1000);
+    if (waitSec > 0) {
+      showToast("⏳ Already logged! Please wait " + waitSec + "s before re-reporting.");
+      return;
+    }
+    localStorage.setItem(spamKey, String(Date.now()));
+
     const existing = appState.clusters.find(c => c.section === section && c.issue === selectedIssue);
     if (existing) {
       existing.count += 1;
@@ -978,7 +1004,16 @@
     if (!nameAge || !lastSeen || !familyContact) {
       showToast("⚠️ Fill Name, Last Seen & Family Contact");
       return;
+    }    // Anti-Spam: Max 2 missing-person verification requests per hour per device
+    const now = Date.now();
+    const recentMp = JSON.parse(localStorage.getItem("gw_mp_log") || "[]").filter(t => now - t < 3600000);
+    if (recentMp.length >= 2) {
+      showToast("⚠️ Limit reached (max 2 alerts/hour). Call SAPS 035 796 8027 directly.");
+      return;
     }
+    recentMp.push(now);
+    localStorage.setItem("gw_mp_log", JSON.stringify(recentMp));
+
     appState.pendingMissing.unshift({
       id: Date.now(), nameAge, lastSeen, clothing, familyName: familyContact, contact: familyContact,
       photo: resUploadedPhotoData || "", submittedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
