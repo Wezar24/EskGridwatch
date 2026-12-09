@@ -1019,15 +1019,38 @@
     showToast("🗑️ Banner Cleared!");
   }
 
-  async function updateClusterStatus(id) {
+   async function updateClusterStatus(id) {
     const item = appState.clusters.find(c => c.id === id);
     const val = document.getElementById(`status-select-${id}`).value;
-    const t = document.getElementById(`status-time-${id}`).value || "11:00";
+    const t = document.getElementById(`status-time-${id}`).value || "14:30";
     if (!item) return;
-    item.status = (val === "Crew Dispatched" || val === "CPF Patrollers Dispatched") ? `${val} (ETA ${t})` : (val === "Valve Throttled" ? `Valve Throttled (Opens ${t})` : val);
+
+    const needsTime = val.includes("Dispatched") || val.includes("Valve") || val.includes("Tanker");
+    item.status = needsTime ? `${val} (ETA ${t})` : val;
     item.updated = "Just now";
     renderAll();
     await saveToCloud();
+    showToast("📢 Status updated for residents!");
+  }
+
+  async function sendClusterFeedback(id) {
+    const item = appState.clusters.find(c => c.id === id);
+    const noteInput = document.getElementById(`feedback-note-${id}`);
+    if (!item || !noteInput) return;
+
+    const note = noteInput.value.trim();
+    if (!note) {
+      showToast("⚠️ Type a short feedback message first");
+      return;
+    }
+
+    item.councillorNote = note;
+    item.noteTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    item.updated = "Just now";
+    noteInput.value = "";
+    renderAll();
+    await saveToCloud();
+    showToast("✅ Feedback sent & visible to residents!");
   }
 
   async function promoteClusterToAudit(id) {
@@ -1262,16 +1285,23 @@
       total += c.count;
       const tMatch = c.status.match(/(\d{2}:\d{2})/);
       const curTime = tMatch ? tMatch[1] : "11:00";
-      const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve");
+           const usesTime = c.status.includes("Dispatched") || c.status.includes("Valve") || c.status.includes("Tanker");
       const isSafety = c.category === "safety";
       const border = isSafety ? "border-left:4px solid var(--danger); background:#fffafa;" : (c.category === "infra" ? "border-left:4px solid var(--power);" : "");
       const auditLbl = isSafety ? "🚨 Log to SAPS & CPF Audit" : "📊 Log to Municipal Council Audit";
+
+      const feedbackBoxHtml = c.councillorNote
+        ? '<div style="margin-top:8px; background:#eff6ff; border:1px solid #bfdbfe; border-left:3px solid #0284c7; border-radius:8px; padding:7px 9px; font-size:0.78rem; color:#1e3a8a;">' +
+            '<strong>📢 Ward Councillor Feedback' + (c.noteTime ? ' (' + c.noteTime + ')' : '') + ':</strong> ' + c.councillorNote +
+          '</div>'
+        : '';
 
       resList.innerHTML +=
         '<div class="cluster-item" style="' + border + '">' +
           '<div class="cluster-header"><div class="cluster-title">' + c.section + ' — ' + c.issue + '</div><span class="count-pill">' + c.count + ' reports</span></div>' +
           '<div class="cluster-meta">📍 ' + c.landmark + ' • ' + c.updated + '</div>' +
           '<span class="status-badge">' + c.status + '</span>' +
+          feedbackBoxHtml +
         '</div>';
 
       admList.innerHTML +=
@@ -1281,15 +1311,22 @@
           '<div class="status-row">' +
             '<select id="status-select-' + c.id + '" class="status-select" style="flex:1;" onchange="updateClusterStatus(' + c.id + ')">' +
               '<option value="Reported • Pending Triage" ' + (c.status.includes("Reported") ? "selected" : "") + '>Reported • Pending Triage</option>' +
-              '<option value="💡 Municipal Electrical / Roads Pending" ' + (c.status.includes("Municipal") ? "selected" : "") + '>💡 Municipal Pending</option>' +
-              '<option value="Crew Dispatched" ' + (c.status.includes("Crew") ? "selected" : "") + '>Crew Dispatched (ETA)</option>' +
-              '<option value="Valve Throttled" ' + (c.status.includes("Valve") ? "selected" : "") + '>Valve Throttled (Opens)</option>' +
-              '<option value="✅ Power / Water Restored" ' + (c.status.includes("Restored") ? "selected" : "") + '>✅ Restored</option>' +
+              '<option value="👁️ Seen • Escalated to uMhlathuze" ' + (c.status.includes("Escalated") ? "selected" : "") + '>👁️ Seen • Escalated to Municipality</option>' +
+              '<option value="🔧 Municipal Ticket Logged • Being Attended" ' + (c.status.includes("Ticket Logged") ? "selected" : "") + '>🔧 Ticket Logged • Being Attended</option>' +
+              '<option value="Crew Dispatched" ' + (c.status.includes("Crew") ? "selected" : "") + '>⚡ Technical Crew Dispatched (ETA)</option>' +
+              '<option value="🚛 Water Tanker Requested / En Route" ' + (c.status.includes("Tanker") ? "selected" : "") + '>🚛 Water Tanker En Route (ETA)</option>' +
+              '<option value="💧 Bulk Water / Reservoir Throttled" ' + (c.status.includes("Bulk Water") || c.status.includes("Valve") ? "selected" : "") + '>💧 Bulk Water / Reservoir Issue (ETA)</option>' +
+              '<option value="✅ Power / Water Restored" ' + (c.status.includes("Restored") ? "selected" : "") + '>✅ Restored / Resolved</option>' +
               '<option value="🚨 Urgent CPF / eSikhaleni SAPS Alert" ' + (c.status.includes("Urgent") ? "selected" : "") + '>🚨 Urgent SAPS/CPF Alert</option>' +
-              '<option value="CPF Patrollers Dispatched" ' + (c.status.includes("CPF Patrollers") ? "selected" : "") + '>CPF Patrollers (ETA)</option>' +
-              '<option value="🛡️ Hazard Cleared / Area Safe" ' + (c.status.includes("Safe") ? "selected" : "") + '>🛡️ Area Safe</option>' +
+              '<option value="CPF Patrollers Dispatched" ' + (c.status.includes("CPF Patrollers") ? "selected" : "") + '>🚓 CPF Patrollers Dispatched (ETA)</option>' +
+              '<option value="🛡️ Hazard Cleared / Area Safe" ' + (c.status.includes("Safe") ? "selected" : "") + '>🛡️ Hazard Cleared / Area Safe</option>' +
             '</select>' +
             '<input type="time" id="status-time-' + c.id + '" class="status-select" style="width:100px;" value="' + curTime + '" ' + (usesTime ? "" : "disabled") + ' onchange="updateClusterStatus(' + c.id + ')" />' +
+          '</div>' +
+          (c.councillorNote ? '<div style="font-size:0.74rem; color:#1e40af; margin-top:6px;"><strong>Current Resident Note:</strong> ' + c.councillorNote + '</div>' : '') +
+          '<div style="display:flex; gap:6px; margin-top:8px;">' +
+            '<input type="text" id="feedback-note-' + c.id + '" placeholder="Write direct feedback to residents (e.g. Tanker at Clinic)..." style="flex:1; padding:7px 9px; font-size:0.78rem;" />' +
+            '<button type="button" onclick="sendClusterFeedback(' + c.id + ')" style="background:#0284c7; color:#fff; border:none; padding:7px 11px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;">Send Reply</button>' +
           '</div>' +
           '<button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(' + c.id + ')">' + auditLbl + '</button>' +
         '</div>';
