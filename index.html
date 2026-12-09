@@ -1087,6 +1087,24 @@
     await saveToCloud();
     showToast("✅ Feedback sent & visible to residents!");
   }
+  async function resolveAndClearCluster(id) {
+    const item = appState.clusters.find(c => c.id === id);
+    if (!item) return;
+    if (!confirm(`Clear "${item.section} — ${item.issue}" from the live feed?`)) return;
+    appState.clusters = appState.clusters.filter(c => c.id !== id);
+    renderAll();
+    await saveToCloud();
+    showToast("✅ Alert resolved & cleared from live feed!");
+  }
+  async function resolveAndClearCluster(id) {
+    const item = appState.clusters.find(c => c.id === id);
+    if (!item) return;
+    if (!confirm(`Clear "${item.section} — ${item.issue}" from the live feed?`)) return;
+    appState.clusters = appState.clusters.filter(c => c.id !== id);
+    renderAll();
+    await saveToCloud();
+    showToast("✅ Alert resolved & cleared from live feed!");
+  }
 
   async function promoteClusterToAudit(id) {
     const item = appState.clusters.find(c => c.id === id);
@@ -1488,9 +1506,17 @@
             '<input type="text" id="feedback-note-' + c.id + '" placeholder="Write direct feedback to residents (e.g. Tanker at Clinic)..." style="flex:1; padding:7px 9px; font-size:0.78rem;" />' +
             '<button type="button" onclick="sendClusterFeedback(' + c.id + ')" style="background:#0284c7; color:#fff; border:none; padding:7px 11px; border-radius:8px; font-size:0.75rem; font-weight:800; cursor:pointer; white-space:nowrap;">Send Reply</button>' +
           '</div>' +
-          '<button class="btn btn-outline" style="padding:6px; font-size:0.75rem; margin-top:8px;" onclick="promoteClusterToAudit(' + c.id + ')">' + auditLbl + '</button>' +
+                   '<div style="display:flex; gap:6px; margin-top:8px;">' +
+            '<button class="btn btn-outline" style="flex:1; padding:6px; font-size:0.74rem; margin-top:0;" onclick="promoteClusterToAudit(' + c.id + ')">' + auditLbl + '</button>' +
+            '<button type="button" onclick="resolveAndClearCluster(' + c.id + ')" style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:6px 10px; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">✅ Resolve &amp; Clear</button>' +
+          '</div>' +
         '</div>';
+
     });
+    if (appState.clusters.length === 0) {
+      resList.innerHTML = '<div style="font-size:0.82rem; color:var(--success); background:var(--success-bg); padding:10px; border-radius:10px; font-weight:700; text-align:center;">✅ All reported ward issues are currently resolved!</div>';
+      admList.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); text-align:center; padding:8px;">No active alerts in queue.</div>';
+    }
 
     document.getElementById("kpiTotalReports").innerText = total;
     document.getElementById("kpiActiveClusters").innerText = appState.clusters.length;
