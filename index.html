@@ -700,7 +700,7 @@
     btn.innerText = isNowHidden ? "+ Add Photo" : "✕ Close";
   }
 
-  async function publishCommunityPhoto() {
+   function publishCommunityPhoto() {
     const fileInput = document.getElementById("galPhotoInput");
     const caption = document.getElementById("galCaptionInput").value.trim();
     if (!fileInput.files || !fileInput.files[0]) {
@@ -712,23 +712,23 @@
       return;
     }
 
-    const compressedDataUrl = await compressImageFile(fileInput.files[0], 720, 0.72);
-    if (!appState.gallery) appState.gallery = [];
-    appState.gallery.unshift({
-      id: Date.now(),
-      photo: compressedDataUrl,
-      caption: caption,
-      date: new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })
+    compressImageFile(fileInput.files[0], async (compressedDataUrl) => {
+      if (!appState.gallery) appState.gallery = [];
+      appState.gallery.unshift({
+        id: Date.now(),
+        photo: compressedDataUrl,
+        caption: caption,
+        date: new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })
+      });
+
+      if (appState.gallery.length > 12) appState.gallery = appState.gallery.slice(0, 12);
+
+      fileInput.value = "";
+      document.getElementById("galCaptionInput").value = "";
+      renderCommunityGallery();
+      await saveToCloud();
+      showToast("📸 Community photo published live!");
     });
-
-    // Keep latest 12 photos so database stays fast
-    if (appState.gallery.length > 12) appState.gallery = appState.gallery.slice(0, 12);
-
-    fileInput.value = "";
-    document.getElementById("galCaptionInput").value = "";
-    renderCommunityGallery();
-    await saveToCloud();
-    showToast("📸 Community photo published live!");
   }
 
   async function removeCommunityPhoto(id) {
