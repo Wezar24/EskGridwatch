@@ -761,8 +761,8 @@
       const reg = await res.json();
       const today = new Date().toISOString().slice(0, 10);
 
-      // Fallback for initial Ward 14 before registry is populated
-      if (!reg && currentWardId === "ward_14" && enteredPin === "1234") {
+        // Default PIN "1234" for all 34 wards during testing (before registry is set)
+      if (!reg && enteredPin === "1234") {
         isCouncillorUnlocked = true;
         document.getElementById("pinInput").value = "";
         switchMode("admin");
