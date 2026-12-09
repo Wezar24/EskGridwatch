@@ -316,10 +316,11 @@
 
     <div id="missingPersonsFeed"></div>
 
-    <div class="official-banner" id="officialBannerBox">
+       <div class="official-banner hidden" id="officialBannerBox" style="position:relative; padding-right:34px;">
+      <button type="button" onclick="dismissBroadcastBanner()" title="Dismiss update" style="position:absolute; top:10px; right:10px; background:rgba(2,132,199,0.12); color:#0369a1; border:none; width:24px; height:24px; border-radius:99px; font-weight:800; font-size:0.75rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
       <div class="tag" id="liveBannerTag">📢 Verified Ward Councillor Update</div>
-      <p id="liveBannerText" style="white-space: pre-line; margin-top:4px;">Loading live ward feed...</p>
-      <div class="time" id="liveBannerTime">Syncing with Ward Database...</div>
+      <p id="liveBannerText" style="white-space: pre-line; margin-top:4px;"></p>
+      <div class="time" id="liveBannerTime"></div>
     </div>
 
     <div class="card">
@@ -527,7 +528,7 @@
       <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">Publish Live Update & Copy WhatsApp Message</button>
       <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">🗑️ Clear / Hide General Notice Banner</button>
     </div>
-    <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
+    
           <div class="card" style="border: 1.5px solid #bae6fd; background: #f0f9ff;">
       <div class="card-title" style="color: #0369a1; margin-bottom:0; cursor:pointer;" onclick="toggleAdminGalleryForm()">
         <span>📸 Post Community / Service Delivery Photo</span>
@@ -542,6 +543,7 @@
       </div>
       <div id="adminGalleryList" style="margin-top:10px;"></div>
     </div>
+      <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
 
            <div class="card-title" style="color: #166534; margin-bottom:0; cursor:pointer;" onclick="toggleAdminJobForm()">
         <span>💼 Post Job, Learnership or Youth Opportunity</span>
@@ -970,6 +972,7 @@
       closingDate: closingDate || "Open until filled",
       howToApply,
       postedAt: new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "short" })
+      
     };
 
     appState.opportunities.unshift(entry);
@@ -1375,14 +1378,27 @@
   }
 
   function renderBanner() {
-    const b = appState.banner;
+       const b = appState.banner;
     const box = document.getElementById("officialBannerBox");
-    if (b.mode === "hidden" || !b.text) { box.classList.add("hidden"); return; }
-    box.classList.remove("hidden");
-    document.getElementById("liveBannerTag").innerText = b.tag;
+    const dismissedText = localStorage.getItem("gw_dismissed_banner_" + currentWardId);
+    if (!b || b.mode === "hidden" || !b.text || b.text === dismissedText) {
+      if (box) box.classList.add("hidden");
+      return;
+    }
+    if (box) box.classList.remove("hidden");
+    document.getElementById("liveBannerTag").innerText = b.tag || "📢 Verified Ward Councillor Update";
     document.getElementById("liveBannerText").innerText = b.text;
-    document.getElementById("liveBannerTime").innerText = b.time;
+    document.getElementById("liveBannerTime").innerText = b.time || "";
   }
+
+  function dismissBroadcastBanner() {
+    if (appState.banner && appState.banner.text) {
+      localStorage.setItem("gw_dismissed_banner_" + currentWardId, appState.banner.text);
+    }
+    const box = document.getElementById("officialBannerBox");
+    if (box) box.classList.add("hidden");
+  }
+
 
   function renderAuditTable() {
     const tbody = document.getElementById("auditTableBody");
@@ -1620,6 +1636,8 @@
     renderMissingPersons();
     renderBanner();
         renderOpportunities();
+        renderCommunityGallery();
+
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
     resList.innerHTML = "";
