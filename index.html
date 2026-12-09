@@ -613,6 +613,22 @@
         <thead><tr><th>Asset / Hotspot</th><th>Incidents</th><th>Duration</th><th>Priority</th><th></th></tr></thead>
         <tbody id="auditTableBody"></tbody>
       </table>
+            <div style="margin-top:12px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label for="auditExecutiveNote" style="margin:0; font-size:0.74rem; color:#0f172a;">📝 Optional Councillor Summary (Tap a template to insert &amp; edit, or leave blank)</label>
+          <button type="button" onclick="document.getElementById('auditExecutiveNote').value=''" style="background:none; border:none; color:#64748b; font-size:0.7rem; font-weight:700; cursor:pointer; text-decoration:underline;">Clear</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px;">
+          <button type="button" onclick="insertExecTemplate('transformer')" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">⚡ Transformer</button>
+          <button type="button" onclick="insertExecTemplate('water')" style="background:#e0f2fe; color:#075985; border:1px solid #7dd3fc; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">🚛 Water Tanker</button>
+          <button type="button" onclick="insertExecTemplate('lights')" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">💡 Streetlights</button>
+          <button type="button" onclick="insertExecTemplate('patrol')" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">🚓 Clinic/Area Patrol</button>
+          <button type="button" onclick="insertExecTemplate('hotspot')" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">🚨 Crime Hotspot</button>
+          <button type="button" onclick="insertExecTemplate('cpf')" style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:4px 8px; border-radius:99px; font-size:0.69rem; font-weight:700; cursor:pointer;">🤝 Joint CPF</button>
+        </div>
+        <textarea id="auditExecutiveNote" rows="3" placeholder="Optional: Tap a quick template above and fill in your clinic/section name, or type your own monthly summary..." style="font-size:0.78rem; padding:8px; background:#fff;"></textarea>
+      </div>
+
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:10px;">
         <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilPDF()">📄 PDF</button>
         <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilWord()">📝 Word</button>
@@ -1452,6 +1468,23 @@
     link.download = "eSikhaleni-Report-" + today + ".csv";
     link.click();
   }
+    const EXEC_SUMMARY_TEMPLATES = {
+    transformer: "Requesting urgent uMhlathuze Technical Services intervention and capital budget allocation for recurring power outages and transformer overloading in [Insert Section / Street].",
+    water: "Following ongoing water supply interruptions in [Insert Section], the Ward Office requests sustained mobile water tanker deployment at [Insert Clinic / School / Landmark] and pressure stabilization.",
+    lights: "High-mast and street lighting outages along [Insert Road / Landmark] have created severe night-time safety risks; prioritizing urgent electrical maintenance.",
+    patrol: "Requesting increased eSikhaleni SAPS Sector van patrols and CPF joint visibility around [Insert Clinic / School / Shopping Centre] between [Insert Time, e.g. 18:00–02:00] due to recent incidents.",
+    hotspot: "Residents in [Insert Section] have reported repeated housebreakings and muggings; submitting verified cluster logs for targeted SAPS crime-prevention operations.",
+    cpf: "The Ward Committee and CPF have mobilized community watch teams in [Insert Section] and request formal SAPS operational coordination and visible policing support."
+  };
+
+  function insertExecTemplate(key) {
+    const box = document.getElementById("auditExecutiveNote");
+    const text = EXEC_SUMMARY_TEMPLATES[key];
+    if (!box || !text) return;
+    box.value = box.value.trim() ? box.value.trim() + "\n" + text : text;
+    box.focus();
+  }
+
     function buildReportHTML(today) {
     const rows = appState.auditLogs.map(r =>
       '<tr>' +
@@ -1461,6 +1494,12 @@
         '<td style="border:1px solid #94a3b8; padding:8px; font-weight:bold;">' + r.priority + '</td>' +
       '</tr>'
     ).join("");
+    const execNote = (document.getElementById("auditExecutiveNote")?.value || "").trim();
+    const noteHtml = execNote
+      ? '<div style="background:#f8fafc; border-left:4px solid #0f172a; border:1px solid #cbd5e1; padding:10px 12px; margin-bottom:16px; font-size:12.5px; line-height:1.45;">' +
+          '<strong>COUNCILLOR EXECUTIVE SUMMARY:</strong><br/>' + execNote.replace(/\n/g, "<br/>") +
+        '</div>'
+      : '';
 
     return '<html><head><title>Official Municipal Ward Report - ' + today + '</title></head>' +
       '<body style="font-family:Arial,sans-serif; padding:32px; color:#0f172a; max-width:800px; margin:auto;">' +
@@ -1481,6 +1520,7 @@
 
         '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#0f172a;">Official Municipal Capital Budget &amp; Infrastructure Audit Report</h3>' +
         '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted for Municipal Technical Services intervention, maintenance prioritization, and capital budget allocation.</p>' +
+        noteHtml +
 
         '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:28px;">' +
           '<thead><tr style="background:#e2e8f0; color:#0f172a;">' +
@@ -1533,6 +1573,12 @@
   function buildSapsReportHTML(today) {
     const safetyLogs = getSafetyAuditItems();
     const safetyClusters = appState.clusters.filter(c => c.category === "safety");
+    const execNote = (document.getElementById("auditExecutiveNote")?.value || "").trim();
+    const noteHtml = execNote
+      ? '<div style="background:#fffafa; border-left:4px solid #991b1b; border:1px solid #fecaca; padding:10px 12px; margin-bottom:16px; font-size:12.5px; line-height:1.45;">' +
+          '<strong style="color:#991b1b;">WARD COUNCILLOR SAFETY &amp; OPERATIONAL NOTE:</strong><br/>' + execNote.replace(/\n/g, "<br/>") +
+        '</div>'
+      : '';
 
     const auditRows = safetyLogs.map(r =>
       '<tr>' +
@@ -1574,6 +1620,7 @@
 
         '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#991b1b;">Joint Ward Safety, CPF &amp; SAPS Crime Hotspot Audit Brief</h3>' +
         '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted to eSikhaleni SAPS Station Management &amp; Community Policing Forum (CPF) for targeted patrols, dark-zone enforcement, and crime prevention.</p>' +
+        noteHtml +
 
           '<h4 style="margin:0 0 6px; font-size:12.5px; text-transform:uppercase; color:#0f172a;">1. Escalated Crime, GBV &amp; Community Safety Hotspot Log</h4>' +
         '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:22px;">' +
