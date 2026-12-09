@@ -859,6 +859,20 @@
     }
     showToast("💼 Opportunity Published & Copied!");
   }
+  function shareJobWhatsApp(id) {
+    const j = (appState.opportunities || []).find(item => item.id === id);
+    if (!j) return;
+    const msg =
+      `*💼 VERIFIED WARD OPPORTUNITY (${j.type.toUpperCase()})*\n` +
+      `*Role:* ${j.title}\n` +
+      `*Employer:* ${j.org}\n` +
+      `*Closing Date:* ${j.closingDate}\n` +
+      `*How to Apply:* ${j.howToApply}\n\n` +
+      `📲 View all ward updates & opportunities: ${window.location.href}`;
+          window.open("https://api.whatsapp." + "com/send?text=" + encodeURIComponent(msg), "_blank");
+
+
+  }
 
   async function removeJobOpportunity(id) {
     appState.opportunities = appState.opportunities.filter(j => j.id !== id);
@@ -893,10 +907,12 @@
           '<span class="count-pill" style="background:#dcfce7; color:#166534;">' + j.type + '</span>' +
         '</div>' +
         '<div class="cluster-meta">🏢 <strong>' + j.org + '</strong> • 📅 Closes: <strong>' + j.closingDate + '</strong></div>' +
-        '<div style="font-size:0.8rem; color:#1e293b; margin-top:6px; background:#fff; padding:8px; border-radius:8px; border:1px solid var(--border); white-space:pre-line;">' +
+               '<div style="font-size:0.8rem; color:#1e293b; margin-top:6px; background:#fff; padding:8px; border-radius:8px; border:1px solid var(--border); white-space:pre-line;">' +
           '<strong>How to Apply:</strong> ' + j.howToApply +
         '</div>' +
+        '<button type="button" onclick="shareJobWhatsApp(' + j.id + ')" style="width:100%; margin-top:8px; background:#16a34a; color:#fff; border:none; padding:8px 10px; border-radius:8px; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">📲 Share Opportunity on WhatsApp</button>' +
       '</div>'
+
     ).join("");
 
     admList.innerHTML = list.map(j =>
