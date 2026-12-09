@@ -591,131 +591,13 @@
         <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilWord()">📝 Word</button>
         <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem;" onclick="exportCouncilCSV()">📊 Excel/CSV</button>
       </div>
-        function getSafetyAuditItems() {
-    const safetyKeywords = ["theft", "housebreaking", "crime", "gbv", "violence", "saps", "cpf", "streetlight", "dark", "flood", "hazard"];
-    const filtered = appState.auditLogs.filter(r =>
-      r.type === "safety" || safetyKeywords.some(k => (r.asset + " " + r.failures).toLowerCase().includes(k))
-    );
-    return filtered.length > 0 ? filtered : appState.auditLogs;
-  }
-
-  function buildSapsReportHTML(today) {
-    const safetyLogs = getSafetyAuditItems();
-    const safetyClusters = appState.clusters.filter(c => c.category === "safety");
-
-    const auditRows = safetyLogs.map(r =>
-      '<tr>' +
-        '<td style="border:1px solid #94a3b8; padding:8px;"><strong>' + r.asset + '</strong></td>' +
-        '<td style="border:1px solid #94a3b8; padding:8px;">' + r.failures + '</td>' +
-        '<td style="border:1px solid #94a3b8; padding:8px;">' + r.downtime + '</td>' +
-        '<td style="border:1px solid #94a3b8; padding:8px; font-weight:bold; color:#991b1b;">' + r.priority + '</td>' +
-      '</tr>'
-    ).join("");
-
-    const activeRows = safetyClusters.length > 0
-      ? safetyClusters.map(c =>
-          '<tr>' +
-            '<td style="border:1px solid #94a3b8; padding:7px;">' + c.section + '</td>' +
-            '<td style="border:1px solid #94a3b8; padding:7px;">' + c.issue + '</td>' +
-            '<td style="border:1px solid #94a3b8; padding:7px;">' + c.landmark + '</td>' +
-            '<td style="border:1px solid #94a3b8; padding:7px; text-align:center;"><strong>' + c.count + '</strong></td>' +
-            '<td style="border:1px solid #94a3b8; padding:7px;">' + c.status + '</td>' +
-          '</tr>'
-        ).join("")
-      : '<tr><td colspan="5" style="border:1px solid #94a3b8; padding:8px; color:#64748b;">No active live safety clusters at time of print.</td></tr>';
-
-    return '<html><head><title>Joint SAPS & CPF Ward Safety Brief - ' + today + '</title></head>' +
-      '<body style="font-family:Arial,sans-serif; padding:32px; color:#0f172a; max-width:800px; margin:auto;">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #991b1b; padding-bottom:14px; margin-bottom:18px;">' +
-          '<div style="display:flex; align-items:center; gap:14px;">' +
-            '<img src="' + new URL("logo.jpeg", window.location.href).href + '" onerror="this.style.display=\'none\'" style="height:74px; width:auto;" />' +
-            '<div>' +
-              '<div style="font-size:14px; font-weight:800; color:#991b1b;">OFFICE OF THE WARD COUNCILLOR • eSIKHALENI</div>' +
-              '<div style="font-size:11.5px; color:#475569; margin-top:3px;">Joint Ward Safety, CPF &amp; eSikhaleni SAPS Sector Crime Desk</div>' +
-            '</div>' +
-          '</div>' +
-          '<div style="text-align:right; font-size:11px; color:#334155; line-height:1.6;">' +
-            '<strong>REF:</strong> SAPS/CPF/UMHL/' + today + '<br/>' +
-            '<strong>DATE:</strong> ' + today + '<br/>' +
-            '<strong>WARD:</strong> ' + currentWardId.replace("_", " ").toUpperCase() +
-          '</div>' +
-        '</div>' +
-
-        '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#991b1b;">Joint Ward Safety, CPF &amp; SAPS Crime Hotspot Audit Brief</h3>' +
-        '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted to eSikhaleni SAPS Station Management &amp; Community Policing Forum (CPF) for targeted patrols, dark-zone enforcement, and crime prevention.</p>' +
-
-        '<h4 style="margin:0 0 6px; font-size:12.5px; text-transform:uppercase; color:#0f172a;">1. Escalated Crime, Cable Theft &amp; Environmental Hazard Log</h4>' +
-        '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:22px;">' +
-          '<thead><tr style="background:#fee2e2; color:#7f1d1d;">' +
-            '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Hotspot / Zone</th>' +
-            '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Recorded Incidents</th>' +
-            '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Duration / Window</th>' +
-            '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Threat Level</th>' +
-          '</tr></thead>' +
-          '<tbody>' + auditRows + '</tbody>' +
-        '</table>' +
-
-        '<h4 style="margin:0 0 6px; font-size:12.5px; text-transform:uppercase; color:#0f172a;">2. Active Live Safety &amp; CPF Dispatch Alerts</h4>' +
-        '<table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:28px;">' +
-          '<thead><tr style="background:#f1f5f9; color:#0f172a;">' +
-            '<th style="border:1px solid #94a3b8; padding:7px; text-align:left;">Section</th>' +
-            '<th style="border:1px solid #94a3b8; padding:7px; text-align:left;">Alert Type</th>' +
-            '<th style="border:1px solid #94a3b8; padding:7px; text-align:left;">Landmark / Dark Zone</th>' +
-            '<th style="border:1px solid #94a3b8; padding:7px; text-align:center;">Reports</th>' +
-            '<th style="border:1px solid #94a3b8; padding:7px; text-align:left;">Patrol / SAPS Status</th>' +
-          '</tr></thead>' +
-          '<tbody>' + activeRows + '</tbody>' +
-        '</table>' +
-
-        '<div style="display:flex; justify-content:space-between; gap:24px; margin-top:45px; font-size:11.5px;">' +
-          '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
-            '<strong>Ward Councillor</strong><br/>' +
-            '<span style="color:#475569;">Signature &amp; Date</span>' +
-          '</div>' +
-          '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
-            '<strong>CPF Chairperson</strong><br/>' +
-            '<span style="color:#475569;">Name, Signature &amp; Sector</span>' +
-          '</div>' +
-          '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
-            '<strong>eSikhaleni SAPS Official</strong><br/>' +
-            '<span style="color:#475569;">Rank, Force No. &amp; Station Stamp</span>' +
-          '</div>' +
-        '</div>' +
-      '</body></html>';
-  }
-
-  function exportSapsPDF() {
-    const today = new Date().toISOString().slice(0, 10);
-    const win = window.open("", "_blank");
-    if (!win) { showToast("⚠️ Allow pop-ups to save PDF"); return; }
-    win.document.write(buildSapsReportHTML(today));
-    win.document.close();
-    win.focus();
-    setTimeout(() => { win.print(); }, 400);
-  }
-
-  function exportSapsWord() {
-    const today = new Date().toISOString().slice(0, 10);
-    const blob = new Blob([buildSapsReportHTML(today)], { type: "application/msword" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "eSikhaleni-SAPS-CPF-Brief-" + today + ".doc";
-    link.click();
-    showToast("📝 SAPS/CPF Word Brief Downloaded");
-  }
-
-  function exportSapsCSV() {
-    const today = new Date().toISOString().slice(0, 10);
-    let csv = "eSIKHALENI JOINT SAPS & CPF SAFETY BRIEF (" + today + ")\nHotspot / Zone,Recorded Incidents,Duration,Threat Level\n";
-    getSafetyAuditItems().forEach(r => {
-      csv += '"' + r.asset + '","' + r.failures + '","' + r.downtime + '","' + r.priority + '"\n';
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    link.download = "eSikhaleni-SAPS-CPF-Brief-" + today + ".csv";
-    link.click();
-    showToast("📊 SAPS/CPF CSV Downloaded");
-  }
+         <div style="font-size:0.72rem; font-weight:800; color:#991b1b; margin-top:10px; text-transform:uppercase; letter-spacing:0.3px;">🚓 Joint SAPS &amp; CPF Safety Brief Exports</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:5px;">
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem; border-color:#fca5a5; color:#991b1b;" onclick="exportSapsPDF()">🚓 SAPS PDF</button>
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem; border-color:#fca5a5; color:#991b1b;" onclick="exportSapsWord()">📝 Word</button>
+        <button class="btn btn-outline" style="margin-top:0; padding:9px 6px; font-size:0.76rem; border-color:#fca5a5; color:#991b1b;" onclick="exportSapsCSV()">📊 Excel/CSV</button>
+      </div>
+ 
     </div>
   </div>
 </div>
