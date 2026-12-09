@@ -963,7 +963,7 @@
     link.download = "eSikhaleni-Report-" + today + ".csv";
     link.click();
   }
-  function buildReportHTML(today) {
+    function buildReportHTML(today) {
     const rows = appState.auditLogs.map(r =>
       '<tr>' +
         '<td style="border:1px solid #94a3b8; padding:8px;">' + r.asset + '</td>' +
@@ -973,30 +973,29 @@
       '</tr>'
     ).join("");
 
-    return '<html><head><title>Official Ward Report - ' + today + '</title></head>' +
+    return '<html><head><title>Official Municipal Ward Report - ' + today + '</title></head>' +
       '<body style="font-family:Arial,sans-serif; padding:32px; color:#0f172a; max-width:800px; margin:auto;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0f172a; padding-bottom:14px; margin-bottom:18px;">' +
           '<div style="display:flex; align-items:center; gap:14px;">' +
-                 '<img src="' + new URL("logo.jpeg", window.location.href).href + '" onerror="this.style.display=\'none\'" style="height:68px; width:auto;" />' +
+            '<img src="' + new URL("logo.jpeg", window.location.href).href + '" onerror="this.style.display=\'none\'" style="height:74px; width:auto;" />' +
             '<div>' +
-              '<div style="font-size:18px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase;">City of uMhlathuze</div>' +
-              '<div style="font-size:13px; font-weight:700; color:#1e40af;">Office of the Ward Councillor • eSikhaleni</div>' +
-              '<div style="font-size:11px; color:#475569; margin-top:2px;">Infrastructure, Service Delivery &amp; Community Safety Desk</div>' +
+              '<div style="font-size:14px; font-weight:800; color:#1e40af;">Office of the Ward Councillor • eSikhaleni</div>' +
+              '<div style="font-size:11.5px; color:#475569; margin-top:3px;">Municipal Infrastructure &amp; Service Delivery Desk</div>' +
             '</div>' +
           '</div>' +
-          '<div style="text-align:right; font-size:11px; color:#334155; line-height:1.5;">' +
+          '<div style="text-align:right; font-size:11px; color:#334155; line-height:1.6;">' +
             '<strong>REF:</strong> UMHL/ESK/' + today + '<br/>' +
             '<strong>DATE:</strong> ' + today + '<br/>' +
-            '<strong>SAPS STATION:</strong> eSikhaleni (035 796 8027)' +
+            '<strong>AREA:</strong> eSikhaleni Ward' +
           '</div>' +
         '</div>' +
 
-        '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#0f172a;">Official Capital Budget &amp; Community Safety Audit Report</h3>' +
-        '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted for Municipal Technical Services intervention, capital budget allocation, and SAPS/CPF operational deployment.</p>' +
+        '<h3 style="margin:0 0 6px; font-size:15px; text-transform:uppercase; color:#0f172a;">Official Municipal Capital Budget &amp; Infrastructure Audit Report</h3>' +
+        '<p style="margin:0 0 16px; font-size:12px; color:#475569;">Submitted for Municipal Technical Services intervention, maintenance prioritization, and capital budget allocation.</p>' +
 
         '<table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:28px;">' +
           '<thead><tr style="background:#e2e8f0; color:#0f172a;">' +
-            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Asset / Safety Hotspot</th>' +
+            '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Municipal Asset / Zone</th>' +
             '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Recorded Incidents</th>' +
             '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Outage / Duration</th>' +
             '<th style="border:1px solid #94a3b8; padding:9px; text-align:left;">Action Priority</th>' +
@@ -1007,16 +1006,15 @@
         '<div style="display:flex; justify-content:space-between; gap:40px; margin-top:45px; font-size:12px;">' +
           '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
             '<strong>Ward Councillor Signature</strong><br/>' +
-            '<span style="color:#475569;">City of uMhlathuze • eSikhaleni</span>' +
+            '<span style="color:#475569;">Office of the Ward Councillor • eSikhaleni</span>' +
           '</div>' +
           '<div style="flex:1; border-top:1px solid #0f172a; padding-top:6px;">' +
-            '<strong>Received By (Municipality / SAPS)</strong><br/>' +
-            '<span style="color:#475569;">Name, Rank/Designation &amp; Official Stamp</span>' +
+            '<strong>Received By (Municipal Official)</strong><br/>' +
+            '<span style="color:#475569;">Name, Designation &amp; Official Municipal Stamp</span>' +
           '</div>' +
         '</div>' +
       '</body></html>';
   }
-
   function exportCouncilPDF() {
     const today = new Date().toISOString().slice(0, 10);
     const win = window.open("", "_blank");
