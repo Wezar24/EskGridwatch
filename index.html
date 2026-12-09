@@ -526,10 +526,12 @@
       <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">🗑️ Clear / Hide General Notice Banner</button>
     </div>
     <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
-      <div class="card-title" style="color: #166534;">
+           <div class="card-title" style="color: #166534; margin-bottom:0; cursor:pointer;" onclick="toggleAdminJobForm()">
         <span>💼 Post Job, Learnership or Youth Opportunity</span>
-        <span style="font-size:0.7rem; background:#dcfce7; color:#166534; padding:3px 8px; border-radius:99px; font-weight:800;">Ward Verified</span>
+        <span id="adminJobToggleBtn" style="font-size:0.72rem; background:#dcfce7; color:#166534; padding:4px 9px; border-radius:99px; font-weight:800;">+ Post Job</span>
       </div>
+      <div id="adminJobFormBody" class="hidden" style="margin-top:12px;">
+
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
         <div>
@@ -565,6 +567,7 @@
       <button type="button" class="btn btn-whatsapp" style="margin-top:10px;" onclick="publishJobOpportunity()">
         💼 Publish Opportunity &amp; Copy for WhatsApp
       </button>
+      </div>
 
       <div id="adminJobsList" style="margin-top:12px;"></div>
     </div>
@@ -662,6 +665,13 @@
     if (!body || !btn) return;
     const isNowHidden = body.classList.toggle("hidden");
     btn.innerText = isNowHidden ? "+ Open Form" : "✕ Close";
+  }
+  function toggleAdminJobForm() {
+    const body = document.getElementById("adminJobFormBody");
+    const btn = document.getElementById("adminJobToggleBtn");
+    if (!body || !btn) return;
+    const isNowHidden = body.classList.toggle("hidden");
+    btn.innerText = isNowHidden ? "+ Post Job" : "✕ Close";
   }
 
   function compressImageFile(file, callback) {
