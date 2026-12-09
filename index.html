@@ -405,7 +405,13 @@
         </button>
       </div>
     </div>
-
+  <div class="card" style="border-left: 4px solid var(--success);">
+      <div class="card-title">
+        <span>💼 Ward Jobs &amp; Youth Opportunities</span>
+        <span id="jobsCountBadge" style="font-size:0.7rem; background:var(--success-bg); color:var(--success); padding:3px 8px; border-radius:99px; font-weight:800;">0 Active</span>
+      </div>
+      <div id="residentJobsList"></div>
+    </div>
     <div class="card">
       <div class="card-title">
         <span>Live Ward Feed (Grouped)</span>
@@ -419,8 +425,8 @@
     <div class="card" style="text-align:center; padding:28px 16px;">
       <div style="font-size:2.2rem; margin-bottom:8px;">🔐</div>
       <div class="card-title" style="justify-content:center; margin-bottom:6px;">Ward Councillor Command Access</div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
-        Enter Ward Councillor PIN to verify alerts and manage ward updates. (PIN: <strong>1234</strong>)
+       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+        Authorized Ward Councillor access only. Enter your 4-digit security PIN.
       </p>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:8px; max-width:190px; margin:0 auto;" />
       <button class="btn btn-primary" style="max-width:190px; margin:14px auto 0;" onclick="unlockAdmin()">Unlock Dashboard</button>
@@ -432,7 +438,13 @@
       <span>Logged in as: Ward Councillor (Sole Verifier)</span>
       <button onclick="lockAdmin()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; padding:3px 8px; border-radius:6px; font-size:0.7rem; cursor:pointer;">Lock</button>
     </div>
-
+  <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:12px; display:flex; gap:8px; align-items:center; justify-content:space-between;">
+      <span style="font-size:0.75rem; font-weight:700; color:var(--primary);">🔑 Security PIN:</span>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="newPinInput" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="width:130px; padding:5px 8px; font-size:0.78rem;" />
+        <button type="button" onclick="updateCouncillorPin()" style="background:var(--primary); color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:0.74rem; font-weight:700; cursor:pointer;">Save PIN</button>
+      </div>
+    </div>
     <div class="kpi-grid">
       <div class="kpi"><div class="num" id="kpiTotalReports">0</div><div class="desc">Live Reports</div></div>
       <div class="kpi"><div class="num" id="kpiActiveClusters">0</div><div class="desc">Grouped Alerts</div></div>
@@ -501,7 +513,49 @@
       <button class="btn btn-whatsapp" onclick="publishAndCopyWhatsApp()">Publish Live Update & Copy WhatsApp Message</button>
       <button id="clearBannerBtn" class="btn btn-outline" onclick="clearTopBanner()">🗑️ Clear / Hide General Notice Banner</button>
     </div>
+    <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
+      <div class="card-title" style="color: #166534;">
+        <span>💼 Post Job, Learnership or Youth Opportunity</span>
+        <span style="font-size:0.7rem; background:#dcfce7; color:#166534; padding:3px 8px; border-radius:99px; font-weight:800;">Ward Verified</span>
+      </div>
 
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div>
+          <label for="jobTitleInput" style="margin-top:0;">1. Role / Programme Title</label>
+          <input type="text" id="jobTitleInput" placeholder="e.g. EPWP General Workers (x15)" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        </div>
+        <div>
+          <label for="jobTypeInput" style="margin-top:0;">2. Category</label>
+          <select id="jobTypeInput" style="background:#fff; padding:8px; font-size:0.82rem;">
+            <option value="Full-Time / Contract Job">💼 Job / Contract</option>
+            <option value="EPWP / Municipal Project">🏗️ EPWP / Municipal</option>
+            <option value="Learnership / Internship">🎓 Learnership / Internship</option>
+            <option value="Bursary / Skills Training">📚 Bursary / Training</option>
+            <option value="SMME / Youth Funding">🚀 SMME / Youth Grant</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
+        <div>
+          <label for="jobOrgInput" style="margin-top:0;">3. Employer / Department</label>
+          <input type="text" id="jobOrgInput" placeholder="e.g. City of uMhlathuze / Richards Bay" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        </div>
+        <div>
+          <label for="jobCloseInput" style="margin-top:0;">4. Closing Date</label>
+          <input type="date" id="jobCloseInput" style="background:#fff; padding:8px; font-size:0.82rem;" />
+        </div>
+      </div>
+
+      <label for="jobHowInput">5. Requirements &amp; How to Apply (Drop-off / Link / Email)</label>
+      <textarea id="jobHowInput" rows="2" placeholder="e.g. Grade 12 + Proof of Residence. Drop CV at eSikhaleni Ward Office before 15:00." style="background:#fff; padding:8px; font-size:0.82rem;"></textarea>
+
+      <button type="button" class="btn btn-whatsapp" style="margin-top:10px;" onclick="publishJobOpportunity()">
+        💼 Publish Opportunity &amp; Copy for WhatsApp
+      </button>
+
+      <div id="adminJobsList" style="margin-top:12px;"></div>
+    </div>
     <div class="card">
       <div class="card-title">
         <span>📊 Council Capital Budget & Safety Audit</span>
@@ -554,6 +608,8 @@
   let appState = {
     banner: { mode: "normal", tag: "📢 Verified Ward Councillor Update", text: "H-Section & J-Section: uMhlathuze technical crew dispatched to Transformer #4. CPF patrolling dark zones.", time: "Updated today • Office of the Ward Councillor" },
     missingPersons: [],
+      councillorPin: "1234",
+    opportunities: [],
     pendingMissing: [],
     clusters: [
       { id: 1, section: "H-Section (eSikhawini)", issue: "Power Outage (Transformer)", category: "power", count: 118, landmark: "Transformer #4 / Clinic Rd", status: "Crew Dispatched (ETA 15:00)", updated: "12 mins ago" },
@@ -627,7 +683,8 @@
         appState.missingPersons = data.missingPersons ? (Array.isArray(data.missingPersons) ? data.missingPersons : Object.values(data.missingPersons)) : [];
         appState.pendingMissing = data.pendingMissing ? (Array.isArray(data.pendingMissing) ? data.pendingMissing : Object.values(data.pendingMissing)) : [];
         if (data.banner) appState.banner = data.banner;
-
+   if (data.councillorPin) appState.councillorPin = data.councillorPin;
+        appState.opportunities = data.opportunities ? (Array.isArray(data.opportunities) ? data.opportunities : Object.values(data.opportunities)) : [];
         const now = Date.now();
         const before = appState.missingPersons.length;
         appState.missingPersons = appState.missingPersons.filter(mp => !(mp.status === "found" && mp.foundAt && (now - mp.foundAt >= TWENTY_FOUR_HOURS_MS)));
@@ -664,8 +721,9 @@
     renderAll();
   }
 
-  function unlockAdmin() {
-    if (document.getElementById("pinInput").value.trim() === COUNCILLOR_PIN) {
+   function unlockAdmin() {
+    const activePin = appState.councillorPin || COUNCILLOR_PIN;
+    if (document.getElementById("pinInput").value.trim() === activePin) {
       isCouncillorUnlocked = true;
       document.getElementById("pinInput").value = "";
       switchMode("admin");
@@ -674,6 +732,104 @@
       showToast("❌ Incorrect Councillor PIN");
     }
   }
+
+  async function updateCouncillorPin() {
+    const newPin = document.getElementById("newPinInput").value.trim();
+    if (!/^\d{4}$/.test(newPin)) {
+      showToast("⚠️ Enter a valid 4-digit numeric PIN");
+      return;
+    }
+    appState.councillorPin = newPin;
+    document.getElementById("newPinInput").value = "";
+    await saveToCloud();
+    showToast("🔐 Councillor PIN Updated & Saved!");
+  }
+
+  async function publishJobOpportunity() {
+    const title = document.getElementById("jobTitleInput").value.trim();
+    const type = document.getElementById("jobTypeInput").value;
+    const org = document.getElementById("jobOrgInput").value.trim() || "Ward / Municipal Opportunity";
+    const closingDate = document.getElementById("jobCloseInput").value;
+    const howToApply = document.getElementById("jobHowInput").value.trim();
+
+    if (!title || !howToApply) {
+      showToast("⚠️ Enter Role Title & How to Apply");
+      return;
+    }
+
+    const entry = {
+      id: Date.now(),
+      title,
+      type,
+      org,
+      closingDate: closingDate || "Open until filled",
+      howToApply,
+      postedAt: new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "short" })
+    };
+
+    appState.opportunities.unshift(entry);
+    ["jobTitleInput", "jobOrgInput", "jobCloseInput", "jobHowInput"].forEach(id => document.getElementById(id).value = "");
+    renderOpportunities();
+    await saveToCloud();
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(
+        `*💼 VERIFIED WARD OPPORTUNITY (${type.toUpperCase()})*\n` +
+        `*Role:* ${title}\n` +
+        `*Employer:* ${org}\n` +
+        `*Closing Date:* ${entry.closingDate}\n` +
+        `*How to Apply:* ${howToApply}\n` +
+        `View full board: ${window.location.href}`
+      );
+    }
+    showToast("💼 Opportunity Published & Copied!");
+  }
+
+  async function removeJobOpportunity(id) {
+    appState.opportunities = appState.opportunities.filter(j => j.id !== id);
+    renderOpportunities();
+    await saveToCloud();
+    showToast("🗑️ Opportunity removed");
+  }
+
+  function renderOpportunities() {
+    const resList = document.getElementById("residentJobsList");
+    const admList = document.getElementById("adminJobsList");
+    const badge = document.getElementById("jobsCountBadge");
+    if (!resList || !admList) return;
+
+    const list = appState.opportunities || [];
+    if (badge) badge.innerText = list.length + " Active";
+
+    if (list.length === 0) {
+      resList.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); padding:6px 0;">No active job or youth posts right now. Check back soon!</div>';
+      admList.innerHTML = "";
+      return;
+    }
+
+    resList.innerHTML = list.map(j =>
+      '<div class="cluster-item" style="border-left:4px solid var(--success); background:#f8fafc;">' +
+        '<div class="cluster-header">' +
+          '<div class="cluster-title">' + j.title + '</div>' +
+          '<span class="count-pill" style="background:#dcfce7; color:#166534;">' + j.type + '</span>' +
+        '</div>' +
+        '<div class="cluster-meta">🏢 <strong>' + j.org + '</strong> • 📅 Closes: <strong>' + j.closingDate + '</strong></div>' +
+        '<div style="font-size:0.8rem; color:#1e293b; margin-top:6px; background:#fff; padding:8px; border-radius:8px; border:1px solid var(--border); white-space:pre-line;">' +
+          '<strong>How to Apply:</strong> ' + j.howToApply +
+        '</div>' +
+      '</div>'
+    ).join("");
+
+    admList.innerHTML = list.map(j =>
+      '<div style="background:#fff; border:1px solid #bbf7d0; border-radius:9px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+        '<div>' +
+          '<div style="font-size:0.8rem; font-weight:800; color:#166534;">' + j.title + '</div>' +
+          '<div style="font-size:0.7rem; color:var(--muted);">Closes: ' + j.closingDate + '</div>' +
+        '</div>' +
+        '<button type="button" onclick="removeJobOpportunity(' + j.id + ')" style="border:none; background:#fee2e2; color:#991b1b; padding:5px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✕ Remove</button>' +
+      '</div>'
+    ).join("");
+  
 
   function lockAdmin() {
     isCouncillorUnlocked = false;
@@ -1051,6 +1207,7 @@
   function renderAll() {
     renderMissingPersons();
     renderBanner();
+        renderOpportunities();
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
     resList.innerHTML = "";
