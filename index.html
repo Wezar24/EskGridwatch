@@ -738,6 +738,35 @@
     await saveToCloud();
     showToast("🗑️ Photo removed");
   }
+  function openPhotoZoom(src) {
+    const modal = document.getElementById("photoZoomModal");
+    const img = document.getElementById("zoomedImg");
+    if (!modal || !img || !src) return;
+    img.src = src;
+    modal.classList.remove("hidden");
+  }
+
+  function closePhotoZoom() {
+    const modal = document.getElementById("photoZoomModal");
+    if (modal) modal.classList.add("hidden");
+  }
+  function openPhotoZoom(src) {
+    const modal = document.getElementById("photoZoomModal");
+    const img = document.getElementById("zoomedImg");
+    if (!modal || !img || !src) return;
+    img.src = src;
+    modal.classList.remove("hidden");
+  }
+
+  function closePhotoZoom() {
+    const modal = document.getElementById("photoZoomModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function openGalleryZoom(id) {
+    const item = (appState.gallery || []).find(p => p.id === id);
+    if (item && item.photo) openPhotoZoom(item.photo);
+  }
 
   function renderCommunityGallery() {
     const card = document.getElementById("communityGalleryCard");
@@ -754,7 +783,8 @@
       } else {
         card.classList.remove("hidden");
         strip.innerHTML = list.map(p =>
-          '<div onclick="openPhotoZoom(\'' + p.photo + '\', \'' + p.caption.replace(/'/g, "\\'") + ' (' + p.date + ')\')" ' +
+                   '<div onclick="openGalleryZoom(' + p.id + ')" ' +
+
           'style="min-width:210px; max-width:210px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; overflow:hidden; flex-shrink:0; scroll-snap-align:start; cursor:pointer;">' +
             '<img src="' + p.photo + '" alt="' + p.caption.replace(/"/g, '&quot;') + '" style="width:100%; height:130px; object-fit:cover; display:block;" />' +
             '<div style="padding:8px;">' +
