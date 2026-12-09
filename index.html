@@ -722,6 +722,14 @@
         if (data.banner) appState.banner = data.banner;
    if (data.councillorPin) appState.councillorPin = data.councillorPin;
         appState.opportunities = data.opportunities ? (Array.isArray(data.opportunities) ? data.opportunities : Object.values(data.opportunities)) : [];
+                const todayStr = new Date().toLocaleDateString("en-CA");
+        const beforeJobs = appState.opportunities.length;
+        appState.opportunities = appState.opportunities.filter(j => {
+          if (!j.closingDate || !/^\d{4}-\d{2}-\d{2}$/.test(j.closingDate)) return true;
+          return j.closingDate >= todayStr;
+        });
+        if (appState.opportunities.length !== beforeJobs) await saveToCloud();
+
         const now = Date.now();
         const before = appState.missingPersons.length;
         appState.missingPersons = appState.missingPersons.filter(mp => !(mp.status === "found" && mp.foundAt && (now - mp.foundAt >= TWENTY_FOUR_HOURS_MS)));
@@ -871,7 +879,11 @@
     const badge = document.getElementById("jobsCountBadge");
     if (!resList || !admList) return;
 
-    const list = appState.opportunities || [];
+       const todayStr = new Date().toLocaleDateString("en-CA");
+    const list = (appState.opportunities || []).filter(j =>
+      !j.closingDate || !/^\d{4}-\d{2}-\d{2}$/.test(j.closingDate) || j.closingDate >= todayStr
+    );
+
     if (badge) badge.innerText = list.length + " Active";
 
     if (list.length === 0) {
