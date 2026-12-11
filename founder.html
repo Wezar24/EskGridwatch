@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EskGridwatch | Founder Command &amp; Sponsor Ad Console</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .card-title { font-size: 0.95rem; font-weight: 800; color: #38bdf8; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 0.74rem; font-weight: 700; color: #cbd5e1; margin: 8px 0 4px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 9px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.85rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { width: 100%; padding: 10px 14px; border: none; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-gold { background: #d97706; color: #fff; }
+    .btn-danger { background: #991b1b; color: #fff; width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.75rem; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #15803d; color: #fff; padding: 9px 16px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; z-index: 9999; display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:#38bdf8; font-weight:800;">EskGridwatch Master Control</div>
+      <div style="font-size:1.1rem; font-weight:900;">👑 Founder Console &amp; Ad Manager</div>
+    </div>
+    <a href="index.html" style="color:#94a3b8; font-size:0.78rem; text-decoration:none; font-weight:700;">← Back to App</a>
+  </div>
+
+  <div id="lockScreen" class="card">
+    <div class="card-title">🔒 Founder Authentication Required</div>
+    <label for="founderPassInput">Enter Master Founder Password</label>
+    <input type="password" id="founderPassInput" placeholder="Enter Founder Password..." onkeydown="if(event.key==='Enter') unlockFounder()" />
+    <button type="button" class="btn btn-primary" onclick="unlockFounder()">Unlock Founder Console</button>
+  </div>
+
+  <div id="founderDashboard" class="hidden">
+    <div class="card" style="border-color:#d97706;">
+      <div class="card-title" style="color:#fbbf24;">
+        <span>💰 Local Ward Sponsor Ad Manager</span>
+        <button type="button" class="btn btn-danger" onclick="clearSponsorAd()">Clear Active Ad</button>
+      </div>
+      <p style="font-size:0.76rem; color:#cbd5e1; margin:0 0 8px;">Sell local ad placements to hardware stores, security firms, pharmacies &amp; internet providers. Target a specific Ward or broadcast across all 34 Wards.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="adTargetWard">Target Scope</label>
+          <select id="adTargetWard" onchange="loadCurrentSponsorPreview()">
+            <option value="global">🌍 All 34 Wards (Global Sponsor)</option>
+          </select>
+        </div>
+        <div>
+          <label for="adSponsorName">Sponsor Business Name</label>
+          <input type="text" id="adSponsorName" placeholder="e.g. eSikhaleni Hardware &amp; Solar" />
+        </div>
+      </div>
+
+      <label for="adSponsorOffer">Promo Headline &amp; Offer Details</label>
+      <input type="text" id="adSponsorOffer" placeholder="e.g. Load-Shedding Inverters, Gas &amp; JoJo Tanks — 10% Off for Ward Residents!" />
+
+      <div class="grid-2">
+        <div>
+          <label for="adSponsorLink">Action Link (WhatsApp or Website URL)</label>
+          <input type="text" id="adSponsorLink" placeholder="e.g. https://wa.me" />
+        </div>
+        <div>
+          <label for="adSponsorCta">Button Text</label>
+          <input type="text" id="adSponsorCta" value="📲 Message Sponsor" />
+        </div>
+      </div>
+
+      <label for="adSponsorImgInput">Optional Sponsor Logo / Promo Flyer Image</label>
+      <input type="file" id="adSponsorImgInput" accept="image/*" style="padding:6px;" />
+
+      <button type="button" class="btn btn-gold" onclick="publishSponsorAd()">🚀 Publish Sponsor Banner Live</button>
+      <div id="activeAdStatus" style="margin-top:8px; font-size:0.76rem; color:#86efac;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔐 Ward Councillor PIN &amp; Subscription Control</div>
+      <div class="grid-2">
+        <div>
+          <label for="wardAdminSelect">Select Ward (1–34)</label>
+          <select id="wardAdminSelect" onchange="loadWardAdminData()"></select>
+        </div>
+        <div>
+          <label for="wardPinSet">Councillor Access PIN</label>
+          <input type="text" id="wardPinSet" placeholder="e.g. 1234" />
+        </div>
+      </div>
+      <label for="wardSubExpiry">Subscription Valid Until (Optional)</label>
+      <input type="date" id="wardSubExpiry" />
+      <button type="button" class="btn btn-primary" onclick="saveWardAdminSettings()">💾 Save Ward PIN &amp; Access</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+  const DB_HOST = "esk-gridwatch-default-rtdb.europe-west1.firebasedatabase.app";
+  const FOUNDER_PASS = "2026";
+  let adUploadedBase64 = "";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3000);
+  }
+
+  function populateWardDropdowns() {
+    const adSel = document.getElementById("adTargetWard");
+    const wSel = document.getElementById("wardAdminSelect");
+    for (let i = 1; i <= 34; i++) {
+      const id = "ward_" + i;
+      const label = "Ward " + i + (i === 14 ? " (eSikhaleni H/J)" : (i === 17 ? " (eSikhaleni H2/Mkobosa)" : ""));
+      const opt1 = document.createElement("option");
+      opt1.value = id; opt1.innerText = label;
+      adSel.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = id; opt2.innerText = label;
+      wSel.appendChild(opt2);
+    }
+  }
+
+  function unlockFounder() {
+    const val = document.getElementById("founderPassInput").value.trim();
+    if (val !== FOUNDER_PASS) {
+      showToast("❌ Incorrect Founder Password");
+      return;
+    }
+    document.getElementById("lockScreen").classList.add("hidden");
+    document.getElementById("founderDashboard").classList.remove("hidden");
+    populateWardDropdowns();
+    loadCurrentSponsorPreview();
+    loadWardAdminData();
+  }
+
+  document.getElementById("adSponsorImgInput").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        adUploadedBase64 = canvas.toDataURL("image/jpeg", 0.78);
+        showToast("🖼️ Promo image compressed & ready!");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function getSponsorUrl(scope) {
+    return scope === "global"
+      ? "https://" + DB_HOST + "/globalSponsor.json"
+      : "https://" + DB_HOST + "/wards/" + scope + "/sponsorAd.json";
+  }
+
+  async function loadCurrentSponsorPreview() {
+    const scope = document.getElementById("adTargetWard").value;
+    const statusEl = document.getElementById("activeAdStatus");
+    statusEl.innerText = "Checking active ad...";
+    try {
+      const res = await fetch(getSponsorUrl(scope));
+      const data = await res.json();
+      if (data && data.name) {
+        document.getElementById("adSponsorName").value = data.name || "";
+        document.getElementById("adSponsorOffer").value = data.offer || "";
+        document.getElementById("adSponsorLink").value = data.link || "";
+        document.getElementById("adSponsorCta").value = data.cta || "📲 Message Sponsor";
+        adUploadedBase64 = data.image || "";
+        statusEl.innerText = "✅ Live right now: " + data.name + " (" + (scope === "global" ? "All 34 Wards" : scope) + ")";
+      } else {
+        document.getElementById("adSponsorName").value = "";
+        document.getElementById("adSponsorOffer").value = "";
+        document.getElementById("adSponsorLink").value = "";
+        adUploadedBase64 = "";
+        statusEl.innerText = "No active sponsor banner set for this scope yet.";
+      }
+    } catch (err) {
+      statusEl.innerText = "Ready to publish.";
+    }
+  }
+
+  async function publishSponsorAd() {
+    const scope = document.getElementById("adTargetWard").value;
+    const name = document.getElementById("adSponsorName").value.trim();
+    const offer = document.getElementById("adSponsorOffer").value.trim();
+    const link = document.getElementById("adSponsorLink").value.trim();
+    const cta = document.getElementById("adSponsorCta").value.trim() || "📲 Message Sponsor";
+    if (!name || !offer) {
+      showToast("⚠️ Enter Sponsor Name and Offer text");
+      return;
+    }
+    const payload = { name, offer, link, cta, image: adUploadedBase64, updatedAt: Date.now() };
+    await fetch(getSponsorUrl(scope), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    showToast("🚀 Sponsor banner published live!");
+    loadCurrentSponsorPreview();
+  }
+
+  async function clearSponsorAd() {
+    const scope = document.getElementById("adTargetWard").value;
+    await fetch(getSponsorUrl(scope), { method: "DELETE" });
+    adUploadedBase64 = "";
+    showToast("🗑️ Sponsor banner removed");
+    loadCurrentSponsorPreview();
+  }
+
+  async function loadWardAdminData() {
+    const wardId = document.getElementById("wardAdminSelect").value;
+    try {
+      const res = await fetch("https://" + DB_HOST + "/wards/" + wardId + ".json");
+      const data = await res.json();
+      document.getElementById("wardPinSet").value = (data && data.councillorPin) ? data.councillorPin : "1234";
+      document.getElementById("wardSubExpiry").value = (data && data.subExpiry) ? data.subExpiry : "";
+    } catch (e) {}
+  }
+
+  async function saveWardAdminSettings() {
+    const wardId = document.getElementById("wardAdminSelect").value;
+    const newPin = document.getElementById("wardPinSet").value.trim() || "1234";
+    const subExpiry = document.getElementById("wardSubExpiry").value;
+    await fetch("https://" + DB_HOST + "/wards/" + wardId + ".json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ councillorPin: newPin, subExpiry })
+    });
+    showToast("✅ Saved PIN & Subscription for " + wardId.replace("ward_", "Ward "));
+  }
+</script>
+</body>
+</html>
