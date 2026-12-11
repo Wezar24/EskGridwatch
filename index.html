@@ -364,6 +364,41 @@
         <button type="button" class="btn" style="margin-top:0; padding:8px; font-size:0.78rem; background:#b45309;" onclick="submitStreetEventRequest()">Send to Ward Councillor for Approval</button>
       </div>
     </div>
+    <div class="card" id="permitBookingsCard">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🏛️ Municipal Halls, Sports Fields &amp; Permits</span>
+        <button type="button" onclick="toggleBookingForm()" style="background:#e0f2fe; color:#0369a1; border:1px solid #38bdf8; border-radius:8px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;">+ Apply / Book</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <select id="chkVenueSelect" onchange="checkVenueAvailability()" style="padding:7px; font-size:0.78rem;">
+          <option value="Community Hall">🏛️ Community Hall</option>
+          <option value="Main Sports Field">⚽ Main Sports Field</option>
+          <option value="Netball / Tennis Courts">🏀 Netball / Courts</option>
+          <option value="Street / Marquee Event Permit">🎪 Event / Marquee Permit</option>
+        </select>
+        <input type="date" id="chkVenueDate" onchange="checkVenueAvailability()" style="padding:6px 8px; font-size:0.78rem;" />
+      </div>
+      <div id="venueAvailBadge" style="font-size:0.78rem; font-weight:800; padding:7px 10px; border-radius:8px; background:#f0fdf4; color:#15803d; border:1px solid #86efac;">
+        ✅ Select a venue &amp; date above to check live availability
+      </div>
+
+      <div id="bookingFormBox" class="hidden" style="margin-top:10px; padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;">
+        <div style="font-size:0.78rem; font-weight:800; color:#0f172a; margin-bottom:6px;">📝 Digital Facility &amp; Event Permit Application</div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input type="text" id="bkAppName" placeholder="Applicant Full Name" style="padding:7px; font-size:0.8rem;" />
+          <input type="text" id="bkAppPhone" placeholder="WhatsApp / Cell Number" style="padding:7px; font-size:0.8rem;" />
+        </div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <select id="bkTimeSlot" style="padding:7px; font-size:0.8rem;">
+            <option value="Morning (08:00–13:00)">🌅 Morning (08:00–13:00)</option>
+            <option value="Afternoon (13:00–18:00)">☀️ Afternoon (13:00–18:00)</option>
+            <option value="Full Day (08:00–20:00)">📅 Full Day (08:00–20:00)</option>
+          </select>
+          <input type="text" id="bkPurpose" placeholder="Event (e.g. Soccer, Wedding)" style="padding:7px; font-size:0.8rem;" />
+        </div>
+        <button type="button" class="btn" style="margin-top:0; padding:9px; background:#0284c7;" onclick="submitBookingApplication()">📤 Submit Digital Application</button>
+      </div>
+    </div>
 
     <div class="card">
       <div class="card-title">
@@ -620,6 +655,12 @@
       <input type="text" id="admNoticeTitle" placeholder="Affected Street / Suburb & Details" style="padding:7px; font-size:0.8rem; background:#fff; margin-bottom:6px;" />
       <button type="button" class="btn" style="margin-top:0; padding:9px; background:#b45309;" onclick="publishPlannedNotice()">📍 Publish Map Pin Live</button>
       <div id="adminActiveNoticesList" style="margin-top:8px;"></div>
+    </div>
+    <div class="card" style="border: 1.5px solid #38bdf8; background: #f0f9ff;">
+      <div class="card-title" style="color:#0369a1; margin-bottom:6px;">
+        <span>🏛️ Facility Bookings &amp; Event Permits</span>
+      </div>
+      <div id="adminBookingsList" style="font-size:0.78rem; color:#475569;">No booking applications yet.</div>
     </div>
 
       <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
@@ -957,6 +998,7 @@
         appState.councillorName = data.councillorName || "";
         appState.plannedNotices = data.plannedNotices || [];
         appState.pendingStreetEvents = data.pendingStreetEvents || [];
+        appState.venueBookings = data.venueBookings || [];
 
                 appState.gallery = data.gallery ? (Array.isArray(data.gallery) ? data.gallery : Object.values(data.gallery)) : [];
 
@@ -2002,6 +2044,122 @@
     }
   }
 
+  function toggleBookingForm() {
+    const box = document.getElementById("bookingFormBox");
+    if (box) box.classList.toggle("hidden");
+  }
+
+  function checkVenueAvailability() {
+    const venue = document.getElementById("chkVenueSelect")?.value || "Community Hall";
+    const dateVal = document.getElementById("chkVenueDate")?.value || "";
+    const badge = document.getElementById("venueAvailBadge");
+    if (!badge) return;
+    if (!dateVal) {
+      badge.style.background = "#f0fdf4";
+      badge.style.color = "#15803d";
+      badge.style.borderColor = "#86efac";
+      badge.innerText = "✅ Pick a date above to check " + venue + " availability";
+      return;
+    }
+    const bookings = appState.venueBookings || [];
+    const clash = bookings.find(b => b.status === "approved" && b.venue === venue && b.date === dateVal);
+    if (clash) {
+      badge.style.background = "#fef2f2";
+      badge.style.color = "#b91c1c";
+      badge.style.borderColor = "#fca5a5";
+      badge.innerText = "⚠️ " + venue + " is ALREADY BOOKED on " + dateVal + " (" + clash.slot + ")";
+    } else {
+      badge.style.background = "#f0fdf4";
+      badge.style.color = "#15803d";
+      badge.style.borderColor = "#86efac";
+      badge.innerText = "✅ AVAILABLE: " + venue + " is open on " + dateVal;
+    }
+  }
+
+  async function submitBookingApplication() {
+    const venue = document.getElementById("chkVenueSelect").value;
+    const dateVal = document.getElementById("chkVenueDate").value;
+    const name = document.getElementById("bkAppName").value.trim();
+    const phone = document.getElementById("bkAppPhone").value.trim();
+    const slot = document.getElementById("bkTimeSlot").value;
+    const purpose = document.getElementById("bkPurpose").value.trim();
+
+    if (!dateVal || !name || !phone || !purpose) {
+      showToast("⚠️ Please select a date and enter your Name, Phone & Event Purpose");
+      return;
+    }
+    if (!appState.venueBookings) appState.venueBookings = [];
+    const refCode = "BK-" + String(Date.now()).slice(-4);
+    appState.venueBookings.unshift({ id: Date.now(), ref: refCode, venue, date: dateVal, slot, purpose, name, phone, status: "pending" });
+
+    document.getElementById("bkAppName").value = "";
+    document.getElementById("bkAppPhone").value = "";
+    document.getElementById("bkPurpose").value = "";
+    document.getElementById("bookingFormBox").classList.add("hidden");
+    renderBookings();
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast("✅ Application " + refCode + " sent to Ward Councillor!");
+  }
+
+  async function updateBookingStatus(id, newStatus) {
+    const item = (appState.venueBookings || []).find(b => b.id === id);
+    if (!item) return;
+    item.status = newStatus;
+    renderBookings();
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast(newStatus === "approved" ? "✅ Booking approved & calendar locked!" : "❌ Application declined");
+  }
+
+  function renderBookings() {
+    checkVenueAvailability();
+    const admEl = document.getElementById("adminBookingsList");
+    if (!admEl) return;
+    const list = appState.venueBookings || [];
+    admEl.innerHTML = "";
+    if (list.length === 0) {
+      admEl.innerText = "No facility or permit applications yet.";
+      return;
+    }
+    list.forEach(b => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#fff; border:1px solid #bae6fd; border-radius:8px; padding:8px; margin-bottom:6px;";
+      const stColor = b.status === "approved" ? "#15803d" : (b.status === "declined" ? "#b91c1c" : "#b45309");
+      card.innerHTML = '<div style="display:flex; justify-content:space-between; font-weight:800;"><span>' + b.ref + ' • ' + b.venue + '</span><span style="color:' + stColor + '; text-transform:uppercase;">' + b.status + '</span></div>'
+        + '<div style="font-size:0.74rem; color:#334155; margin:3px 0;">📅 ' + b.date + ' (' + b.slot + ') — ' + b.purpose + '</div>'
+        + '<div style="font-size:0.72rem; color:#0369a1; font-weight:700;">👤 ' + b.name + ' • 📞 ' + b.phone + '</div>';
+
+      const btnRow = document.createElement("div");
+      btnRow.style.cssText = "display:flex; gap:6px; margin-top:6px;";
+      if (b.status !== "approved") {
+        const appBtn = document.createElement("button");
+        appBtn.type = "button";
+        appBtn.innerText = "✅ Approve";
+        appBtn.style.cssText = "flex:1; background:#15803d; color:#fff; border:none; border-radius:6px; padding:5px; font-size:0.72rem; font-weight:800; cursor:pointer;";
+        appBtn.onclick = () => updateBookingStatus(b.id, "approved");
+        btnRow.appendChild(appBtn);
+      }
+      if (b.status !== "declined") {
+        const decBtn = document.createElement("button");
+        decBtn.type = "button";
+        decBtn.innerText = "Decline";
+        decBtn.style.cssText = "background:#fee2e2; color:#991b1b; border:none; border-radius:6px; padding:5px 8px; font-size:0.72rem; font-weight:800; cursor:pointer;";
+        decBtn.onclick = () => updateBookingStatus(b.id, "declined");
+        btnRow.appendChild(decBtn);
+      }
+      const waBtn = document.createElement("button");
+      waBtn.type = "button";
+      waBtn.innerText = "📲 WhatsApp";
+      waBtn.style.cssText = "background:#dcfce7; color:#166534; border:none; border-radius:6px; padding:5px 8px; font-size:0.72rem; font-weight:800; cursor:pointer;";
+      waBtn.onclick = () => {
+        const cleanPhone = b.phone.replace(/\D/g, "").replace(/^0/, "27");
+        const msg = "Hello " + b.name + ", your eSikhaleni GridWatch booking (" + b.ref + ") for " + b.venue + " on " + b.date + " (" + b.slot + ") is currently: " + b.status.toUpperCase() + ".";
+        window.open("https://wa.me" + cleanPhone + "?text=" + encodeURIComponent(msg), "_blank");
+      };
+      btnRow.appendChild(waBtn);
+      card.appendChild(btnRow);
+      admEl.appendChild(card);
+    });
+  }
 
   function renderAll() {
     renderMissingPersons();
@@ -2010,6 +2168,7 @@
         renderCommunityGallery();
     renderCouncillorProfile();
     renderPlannedMap();
+    renderBookings();
 
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
