@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>eSikhaleni GridWatch | Ward & Municipal Utility Command</title>
+    <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+
    <style>
     :root {
       --bg: #f8fafc;
@@ -331,6 +334,30 @@
       <p id="liveBannerText" style="white-space: pre-line; margin-top:4px;"></p>
       <div class="time" id="liveBannerTime"></div>
     </div>
+    <div class="card" id="plannedMapCard">
+      <div class="card-title" style="margin-bottom:6px;">
+        <span>🗺️ Planned Outages &amp; Street Closures</span>
+        <button type="button" onclick="toggleStreetEventForm()" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:8px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;">+ Street Event</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="mapSearchInput" placeholder="Search street, section, or event..." oninput="renderPlannedMap()" style="padding:7px 9px; font-size:0.8rem;" />
+        <select id="mapTypeFilter" onchange="renderPlannedMap()" style="width:auto; padding:7px 8px; font-size:0.78rem;">
+          <option value="all">All Pins</option>
+          <option value="power">⚡ Power</option>
+          <option value="water">💧 Water</option>
+          <option value="road">🚧 Road / Event</option>
+        </select>
+      </div>
+      <div id="residentPlannedMap" style="height:230px; width:100%; border-radius:10px; border:1px solid #cbd5e1; z-index:1;"></div>
+      <div id="plannedNoticesList" style="margin-top:8px;"></div>
+
+      <div id="streetEventReqBox" class="hidden" style="margin-top:10px; padding:10px; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px;">
+        <div style="font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:6px;">🚧 Request Street Event / Road Closure Notice</div>
+        <input type="text" id="reqStreetName" placeholder="Street Name & Section (e.g. Mdlebe St, H-Section)" style="padding:7px; font-size:0.8rem; margin-bottom:6px;" />
+        <input type="text" id="reqEventDesc" placeholder="Event & Date/Time (e.g. Family Tent / Funeral, Sat 08:00–18:00)" style="padding:7px; font-size:0.8rem; margin-bottom:6px;" />
+        <button type="button" class="btn" style="margin-top:0; padding:8px; font-size:0.78rem; background:#b45309;" onclick="submitStreetEventRequest()">Send to Ward Councillor for Approval</button>
+      </div>
+    </div>
 
     <div class="card">
       <div class="card-title">
@@ -568,6 +595,25 @@
         </div>
         <button type="button" class="btn" style="width:auto; margin-top:0; padding:9px 12px; background:#1e3a8a;" onclick="saveCouncillorProfile()">Save</button>
       </div>
+    </div>
+    <div class="card" style="border: 1.5px solid #f59e0b; background: #fffbeb;">
+      <div class="card-title" style="color:#92400e; margin-bottom:6px;">
+        <span>🗺️ Post Planned Outage / Street Closure Pin</span>
+      </div>
+      <div id="pendingStreetEventsList" style="margin-bottom:8px;"></div>
+      <p style="font-size:0.73rem; color:#78350f; margin:0 0 6px;">1. Tap the exact street on the map below to drop a pin:</p>
+      <div id="adminPickerMap" style="height:180px; width:100%; border-radius:10px; border:1px solid #f59e0b; margin-bottom:8px; z-index:1;"></div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <select id="admNoticeType" style="padding:7px; font-size:0.8rem; background:#fff;">
+          <option value="power">⚡ Electricity Grid Work</option>
+          <option value="water">💧 Water Maintenance</option>
+          <option value="road">🚧 Road Closure / Street Event</option>
+        </select>
+        <input type="text" id="admNoticeWhen" placeholder="Date & Time (e.g. Fri 09:00–15:00)" style="padding:7px; font-size:0.8rem; background:#fff;" />
+      </div>
+      <input type="text" id="admNoticeTitle" placeholder="Affected Street / Suburb & Details" style="padding:7px; font-size:0.8rem; background:#fff; margin-bottom:6px;" />
+      <button type="button" class="btn" style="margin-top:0; padding:9px; background:#b45309;" onclick="publishPlannedNotice()">📍 Publish Map Pin Live</button>
+      <div id="adminActiveNoticesList" style="margin-top:8px;"></div>
     </div>
 
       <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
@@ -903,6 +949,8 @@
         if (data.banner) appState.banner = data.banner;
    if (data.councillorPin) appState.councillorPin = data.councillorPin;        appState.councillorPhoto = data.councillorPhoto || "";
         appState.councillorName = data.councillorName || "";
+        appState.plannedNotices = data.plannedNotices || [];
+        appState.pendingStreetEvents = data.pendingStreetEvents || [];
 
                 appState.gallery = data.gallery ? (Array.isArray(data.gallery) ? data.gallery : Object.values(data.gallery)) : [];
 
@@ -1839,6 +1887,115 @@
     if (typeof saveToCloud === "function") await saveToCloud();
     showToast("🗑️ Councillor profile cleared");
   }
+  let resLeafletMap = null, admLeafletMap = null, admPickedLatLng = [-28.8755, 31.8955];
+
+  function toggleStreetEventForm() {
+    document.getElementById("streetEventReqBox").classList.toggle("hidden");
+  }
+
+  async function submitStreetEventRequest() {
+    const street = document.getElementById("reqStreetName").value.trim();
+    const desc = document.getElementById("reqEventDesc").value.trim();
+    if (!street || !desc) { showToast("⚠️ Enter street name and event date/time"); return; }
+    if (!appState.pendingStreetEvents) appState.pendingStreetEvents = [];
+    appState.pendingStreetEvents.unshift({ id: Date.now(), street, desc, lat: -28.8755, lng: 31.8955 });
+    document.getElementById("reqStreetName").value = "";
+    document.getElementById("reqEventDesc").value = "";
+    document.getElementById("streetEventReqBox").classList.add("hidden");
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast("✅ Sent to Ward Councillor for map approval!");
+  }
+
+  function initMapsIfNeeded() {
+    if (typeof L === "undefined") return;
+    const resEl = document.getElementById("residentPlannedMap");
+    if (resEl && !resLeafletMap) {
+      resLeafletMap = L.map("residentPlannedMap").setView([-28.8755, 31.8955], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(resLeafletMap);
+    }
+    const admEl = document.getElementById("adminPickerMap");
+    if (admEl && !admLeafletMap && admEl.offsetParent !== null) {
+      admLeafletMap = L.map("adminPickerMap").setView(admPickedLatLng, 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(admLeafletMap);
+      const pin = L.marker(admPickedLatLng).addTo(admLeafletMap);
+      admLeafletMap.on("click", function(e) {
+        admPickedLatLng = [e.latlng.lat, e.latlng.lng];
+        pin.setLatLng(e.latlng);
+      });
+    }
+    if (resLeafletMap) setTimeout(() => resLeafletMap.invalidateSize(), 150);
+    if (admLeafletMap) setTimeout(() => admLeafletMap.invalidateSize(), 150);
+  }
+
+  async function publishPlannedNotice() {
+    const type = document.getElementById("admNoticeType").value;
+    const when = document.getElementById("admNoticeWhen").value.trim();
+    const title = document.getElementById("admNoticeTitle").value.trim();
+    if (!title || !when) { showToast("⚠️ Enter affected street/details and date/time"); return; }
+    if (!appState.plannedNotices) appState.plannedNotices = [];
+    appState.plannedNotices.unshift({ id: Date.now(), type, when, title, lat: admPickedLatLng[0], lng: admPickedLatLng[1] });
+    document.getElementById("admNoticeWhen").value = "";
+    document.getElementById("admNoticeTitle").value = "";
+    renderPlannedMap();
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast("📍 Planned outage / street closure published!");
+  }
+
+  async function approveStreetEvent(id) {
+    const req = (appState.pendingStreetEvents || []).find(r => r.id === id);
+    if (!req) return;
+    if (!appState.plannedNotices) appState.plannedNotices = [];
+    appState.plannedNotices.unshift({ id: Date.now(), type: "road", when: req.desc, title: "Street Event: " + req.street, lat: req.lat, lng: req.lng });
+    appState.pendingStreetEvents = appState.pendingStreetEvents.filter(r => r.id !== id);
+    renderPlannedMap();
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast("✅ Street event approved & pinned on map!");
+  }
+
+  async function deletePlannedNotice(id) {
+    appState.plannedNotices = (appState.plannedNotices || []).filter(n => n.id !== id);
+    renderPlannedMap();
+    if (typeof saveToCloud === "function") await saveToCloud();
+    showToast("🗑️ Map pin removed");
+  }
+
+  function renderPlannedMap() {
+    initMapsIfNeeded();
+    const q = (document.getElementById("mapSearchInput")?.value || "").toLowerCase();
+    const flt = document.getElementById("mapTypeFilter")?.value || "all";
+    const all = appState.plannedNotices || [];
+    const filtered = all.filter(n => (flt === "all" || n.type === flt) && (!q || n.title.toLowerCase().includes(q) || n.when.toLowerCase().includes(q)));
+
+    if (resLeafletMap && typeof L !== "undefined") {
+      resLeafletMap.eachLayer(layer => { if (layer instanceof L.Marker) resLeafletMap.removeLayer(layer); });
+      filtered.forEach(n => {
+        const badge = n.type === "power" ? "⚡ Power Work" : (n.type === "water" ? "💧 Water Maint." : "🚧 Street Closure");
+        L.marker([n.lat, n.lng]).addTo(resLeafletMap).bindPopup("<b>" + badge + "</b><br>" + n.title + "<br><small>🕒 " + n.when + "</small>");
+      });
+    }
+
+    const listEl = document.getElementById("plannedNoticesList");
+    if (listEl) {
+      listEl.innerHTML = filtered.length === 0
+        ? '<div style="font-size:0.75rem; color:#64748b; text-align:center; padding:4px;">No active planned outages or street closures matching filter.</div>'
+        : filtered.map(n => {
+            const icon = n.type === "power" ? "⚡" : (n.type === "water" ? "💧" : "🚧");
+            return '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:7px 9px; margin-top:6px; font-size:0.78rem;"><strong>' + icon + ' ' + n.title + '</strong><div style="color:#64748b; font-size:0.71rem;">🕒 ' + n.when + '</div></div>';
+          }).join("");
+    }
+
+    const pendEl = document.getElementById("pendingStreetEventsList");
+    if (pendEl) {
+      const pend = appState.pendingStreetEvents || [];
+      pendEl.innerHTML = pend.map(r => '<div style="background:#fff; border:1px solid #f59e0b; border-radius:8px; padding:7px; margin-bottom:6px; font-size:0.76rem;"><strong>🚧 Resident Request: ' + r.street + '</strong><div>' + r.desc + '</div><button type="button" onclick="approveStreetEvent(' + r.id + ')" style="margin-top:4px; background:#15803d; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.72rem; font-weight:700; cursor:pointer;">Approve &amp; Pin</button></div>').join("");
+    }
+
+    const admList = document.getElementById("adminActiveNoticesList");
+    if (admList) {
+      admList.innerHTML = all.map(n => '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px; margin-top:5px; font-size:0.75rem;"><span>' + n.title + ' (' + n.when + ')</span><button type="button" onclick="deletePlannedNotice(' + n.id + ')" style="background:#fee2e2; color:#991b1b; border:none; border-radius:6px; padding:3px 7px; font-weight:800; cursor:pointer;">Remove</button></div>').join("");
+    }
+  }
+
 
   function renderAll() {
     renderMissingPersons();
@@ -1846,6 +2003,7 @@
         renderOpportunities();
         renderCommunityGallery();
     renderCouncillorProfile();
+    renderPlannedMap();
 
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
