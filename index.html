@@ -320,7 +320,8 @@
       <div id="wardLookupResults" style="margin-top:4px;"></div>
                <div style="margin-top:6px; text-align:right;">
         <a href="https://www.elections.org.za" target="_blank" rel="noopener" style="font-size:0.72rem; font-weight:800; color:#0284c7; text-decoration:none;">
-          🗳️ Not sure? Verify My Exact Ward on IEC ↗
+                   🗳️ Not sure? Verify on IEC ↗ (Paste your 528020xx code above, e.g. 52802017 = Ward 17)
+
         </a>
       </div>
 
@@ -1914,6 +1915,15 @@
     const resEl = document.getElementById("wardLookupResults");
     if (!resEl) return;
     if (!raw) { resEl.innerHTML = ""; return; }
+    const iecMatch = raw.match(/^528020(\d{2})$/);
+    if (iecMatch) {
+      const wNum = String(Number(iecMatch[1]));
+      const found = UMHLATHUZE_WARD_DIRECTORY.find(w => w.ward === "ward_" + wNum);
+      if (found) {
+        resEl.innerHTML = '<button type="button" onclick="selectLookedUpWard(\'' + found.ward + '\')" style="display:block; width:100%; text-align:left; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:7px; padding:6px 9px; margin-top:4px; font-size:0.76rem; font-weight:800; cursor:pointer;">📍 IEC Code Matched: Switch to ' + found.label + '</button>';
+        return;
+      }
+    }
 
     const normalized = raw.replace(/esikhawini/g, "esikhaleni").replace(/[,/-]+/g, " ");
     const words = normalized.split(/\s+/).filter(Boolean);
