@@ -900,7 +900,9 @@
         appState.missingPersons = data.missingPersons ? (Array.isArray(data.missingPersons) ? data.missingPersons : Object.values(data.missingPersons)) : [];
         appState.pendingMissing = data.pendingMissing ? (Array.isArray(data.pendingMissing) ? data.pendingMissing : Object.values(data.pendingMissing)) : [];
         if (data.banner) appState.banner = data.banner;
-   if (data.councillorPin) appState.councillorPin = data.councillorPin;
+   if (data.councillorPin) appState.councillorPin = data.councillorPin;        appState.councillorPhoto = data.councillorPhoto || "";
+        appState.councillorName = data.councillorName || "";
+
                 appState.gallery = data.gallery ? (Array.isArray(data.gallery) ? data.gallery : Object.values(data.gallery)) : [];
 
         appState.opportunities = data.opportunities ? (Array.isArray(data.opportunities) ? data.opportunities : Object.values(data.opportunities)) : [];
@@ -1792,7 +1794,7 @@
 
     if (!hasNewFile) {
       renderCouncillorProfile();
-      if (typeof saveStateToCloud === "function") await saveStateToCloud();
+      if (typeof saveToCloud === "function") await saveToCloud();
       showToast("✅ Ward Councillor profile saved!");
       return;
     }
@@ -1813,7 +1815,7 @@
         appState.councillorPhoto = canvas.toDataURL("image/jpeg", 0.78);
         photoInput.value = "";
         renderCouncillorProfile();
-        if (typeof saveStateToCloud === "function") await saveStateToCloud();
+        if (typeof saveToCloud === "function") await saveToCloud();
         showToast("✅ Councillor name & photo updated!");
       };
       img.src = e.target.result;
@@ -1827,7 +1829,7 @@
     const nameInput = document.getElementById("councillorNameInput");
     if (nameInput) nameInput.value = "";
     renderCouncillorProfile();
-    if (typeof saveStateToCloud === "function") await saveStateToCloud();
+    if (typeof saveToCloud === "function") await saveToCloud();
     showToast("🗑️ Councillor profile cleared");
   }
 
