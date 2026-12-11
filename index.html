@@ -1903,18 +1903,27 @@
     { ward: "ward_34", label: "Ward 34 — Ntambanana / Obizo" }
   ];
 
-  function runWardLookup() {
-    const q = (document.getElementById("wardLookupInput")?.value || "").trim().toLowerCase();
+   function runWardLookup() {
+    const raw = (document.getElementById("wardLookupInput")?.value || "").trim().toLowerCase();
     const resEl = document.getElementById("wardLookupResults");
     if (!resEl) return;
-    if (!q) { resEl.innerHTML = ""; return; }
-    const matches = UMHLATHUZE_WARD_DIRECTORY.filter(w => w.label.toLowerCase().includes(q)).slice(0, 5);
+    if (!raw) { resEl.innerHTML = ""; return; }
+
+    const normalized = raw.replace(/esikhawini/g, "esikhaleni").replace(/[,/-]+/g, " ");
+    const words = normalized.split(/\s+/).filter(Boolean);
+
+    const matches = UMHLATHUZE_WARD_DIRECTORY.filter(w => {
+      const target = w.label.toLowerCase().replace(/[,/-]+/g, " ");
+      return words.every(word => target.includes(word));
+    }).slice(0, 5);
+
     if (matches.length === 0) {
-      resEl.innerHTML = '<div style="font-size:0.73rem; color:#64748b; padding:3px 2px;">No matching area found—try typing your main suburb or section (e.g. H-Section, Ngwelezane, Meerensee).</div>';
+      resEl.innerHTML = '<div style="font-size:0.73rem; color:#64748b; padding:3px 2px;">No matching area found—try typing one keyword like H-Section, Gobandlovu, Ngwelezane, or Meerensee.</div>';
       return;
     }
     resEl.innerHTML = matches.map(m => '<button type="button" onclick="selectLookedUpWard(\'' + m.ward + '\')" style="display:block; width:100%; text-align:left; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:7px; padding:6px 9px; margin-top:4px; font-size:0.76rem; font-weight:800; cursor:pointer;">📍 Switch to ' + m.label + '</button>').join("");
   }
+
 
   function selectLookedUpWard(wardId) {
     const sel = document.getElementById("wardSelector");
