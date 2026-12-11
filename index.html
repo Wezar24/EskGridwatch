@@ -474,12 +474,24 @@
         <div class="issue-option" onclick="selectIssue('Low Voltage / Flickering', 'power', this)">
           <span class="icon">⚠️</span><span class="lbl">Flickering / Surge</span>
         </div>
-        <div class="issue-option" onclick="selectIssue('No Water (Taps Dry)', 'water', this)">
-          <span class="icon">🚰</span><span class="lbl">No Water</span>
-        </div>
+             <div class="issue-option" onclick="selectWaterOutageOption(this)">
+        <span class="icon">🚰</span><span class="lbl">No Water (24h+ Triage)</span>
+      </div>
+
         <div class="issue-option" onclick="selectIssue('Burst Pipe / Street Leak', 'water', this)">
           <span class="icon">🌊</span><span class="lbl">Burst Pipe</span>
         </div>
+            <div id="waterDurationBox" class="hidden" style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:10px; padding:10px; margin:8px 0;">
+      <div style="font-size:0.78rem; font-weight:800; color:#1e3a8a; margin-bottom:6px;">💧 Water Outage Triage — How long has your tap been dry?</div>
+      <select id="waterOutageDuration" onchange="updateWaterTriageNote()" style="padding:7px; font-size:0.8rem; background:#fff; margin-bottom:6px;">
+        <option value="under24">⏳ Under 24 Hours (Brief Cut / Maintenance Check)</option>
+        <option value="over24">🚛 24+ Hours Without Water (Urgent Water Tanker Needed)</option>
+      </select>
+      <div id="waterTriageHint" style="font-size:0.72rem; color:#1e40af; line-height:1.35;">
+        ℹ️ Please check the <strong>Planned Outages Map</strong> above first—routine repairs under 24h are grouped per street to prevent duplicate municipal tickets.
+      </div>
+    </div>
+
       </div>
 
       <div class="issue-grid hidden" id="grid-safety">
@@ -1296,11 +1308,39 @@
     isCouncillorUnlocked = false;
     switchMode("admin");
   }
+    let isWaterTriageActive = false;
+
+  function selectWaterOutageOption(element) {
+    isWaterTriageActive = true;
+    const box = document.getElementById("waterDurationBox");
+    if (box) box.classList.remove("hidden");
+    updateWaterTriageNote();
+    selectIssue("No Water (<24h Cut)", "water", element);
+  }
+
+  function updateWaterTriageNote() {
+    const dur = document.getElementById("waterOutageDuration")?.value || "under24";
+    const hint = document.getElementById("waterTriageHint");
+    if (dur === "over24") {
+      selectedIssue = "No Water (24h+ TANKER NEEDED)";
+      if (hint) hint.innerHTML = '🚨 <strong>24+ Hour Escalation:</strong> This flags your section for an <strong>Urgent Municipal Water Tanker</strong> on the Ward Councillor Command Desk.';
+    } else {
+      selectedIssue = "No Water (<24h Cut)";
+      if (hint) hint.innerHTML = 'ℹ️ Please check the <strong>Planned Outages Map</strong> above first—routine repairs under 24h are grouped per section to prevent duplicate municipal tickets.';
+    }
+  }
+
     function selectIssue(issueName, type, element) {
     selectedIssue = issueName;
     selectedCategory = type;
     document.querySelectorAll(".issue-option").forEach(el => el.classList.remove("selected-power", "selected-water", "selected-safety"));
     element.classList.add(type === "water" ? "selected-water" : (type === "safety" ? "selected-safety" : "selected-power"));
+          if (!issueName.startsWith("No Water")) {
+      isWaterTriageActive = false;
+      const wBox = document.getElementById("waterDurationBox");
+      if (wBox) wBox.classList.add("hidden");
+    }
+
     const streetInput = document.getElementById("resStreet");
     const streetLabel = document.getElementById("resStreetLabel");
     if (issueName.includes("Domestic Violence")) {
@@ -1334,6 +1374,9 @@
       let st = "Reported • Pending Triage";
       if (selectedCategory === "safety") st = "🚨 Urgent CPF / eSikhaleni SAPS Alert";
       else if (selectedCategory === "infra") st = "💡 Municipal Electrical / Roads Pending";
+              else if (selectedIssue === "No Water (24h+ TANKER NEEDED)") st = "🚛 24h+ Crisis • Water Tanker Dispatch Required";
+        else if (selectedIssue === "No Water (<24h Cut)") st = "💧 Monitoring • Under 24h (Check Planned Map)";
+
       appState.clusters.unshift({
         id: Date.now(), section, issue: selectedIssue, category: selectedCategory, count: 1,
         landmark: selectedIssue.includes("Domestic Violence") ? "Confidential Zone Alert" : (street || "Section-wide report"),
