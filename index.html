@@ -1751,9 +1751,15 @@
       admNameInput.value = savedName;
     }
 
-    if (resTitle) {
-      resTitle.innerText = savedName ? savedName + " — " + baseWard : baseWard + " Councillor";
+        const resNameEl = document.getElementById("residentCouncillorName");
+    if (resNameEl) {
+      resNameEl.innerText = savedName;
+      resNameEl.style.display = savedName ? "block" : "none";
     }
+    if (resTitle) {
+      resTitle.innerText = baseWard + " Councillor";
+    }
+
 
     if (savedPhoto || savedName) {
       if (resCard) resCard.classList.remove("hidden");
