@@ -556,12 +556,16 @@
         <span>👤 Ward Councillor Profile Picture</span>
         <button type="button" onclick="removeCouncillorPhoto()" style="background:none; border:none; color:#b91c1c; font-size:0.72rem; font-weight:800; cursor:pointer; text-decoration:underline;">Remove</button>
       </div>
+                  <label for="councillorNameInput" style="margin-top:0; font-size:0.74rem; color:#1e3a8a;">1. Ward Councillor Full Name</label>
+      <input type="text" id="councillorNameInput" placeholder="e.g. Cllr. S. Mkhize" style="padding:7px 9px; font-size:0.82rem; background:#fff; margin-bottom:8px;" />
+      <label for="councillorPhotoInput" style="margin-top:0; font-size:0.74rem; color:#1e3a8a;">2. Profile Picture (Optional)</label>
+
       <div style="display:flex; align-items:center; gap:10px;">
         <img id="adminCouncillorPreview" src="" alt="Preview" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #1e3a8a; background:#fff; display:none;" />
         <div style="flex:1;">
           <input type="file" id="councillorPhotoInput" accept="image/*" style="padding:6px; background:#fff; font-size:0.8rem;" />
         </div>
-        <button type="button" class="btn" style="width:auto; margin-top:0; padding:9px 12px; background:#1e3a8a;" onclick="saveCouncillorPhoto()">Save</button>
+        <button type="button" class="btn" style="width:auto; margin-top:0; padding:9px 12px; background:#1e3a8a;" onclick="saveCouncillorProfile()">Save</button>
       </div>
     </div>
 
@@ -1730,32 +1734,69 @@
     }
     showToast("📋 Published & Copied for WhatsApp!");
   }
-  function renderCouncillorProfile() {
+    function renderCouncillorProfile() {
     const resCard = document.getElementById("residentCouncillorCard");
     const resImg = document.getElementById("residentCouncillorImg");
     const resTitle = document.getElementById("residentCouncillorTitle");
     const admPreview = document.getElementById("adminCouncillorPreview");
+    const admNameInput = document.getElementById("councillorNameInput");
     const wardNum = (typeof currentWardId === "string" && currentWardId.startsWith("ward_")) ? currentWardId.replace("ward_", "") : "14";
-    const wardLabel = wardNum === "14" ? "Ward 14 (eSikhaleni H/J) Councillor" : "Ward " + wardNum + " Councillor";
+    const baseWard = wardNum === "14" ? "Ward 14 (eSikhaleni H/J)" : "Ward " + wardNum;
+    const savedName = (appState.councillorName || "").trim();
+    const savedPhoto = appState.councillorPhoto || "";
 
-    if (resTitle) resTitle.innerText = wardLabel;
+    if (admNameInput && document.activeElement !== admNameInput) {
+      admNameInput.value = savedName;
+    }
 
-    if (appState.councillorPhoto) {
-      if (resImg) resImg.src = appState.councillorPhoto;
+    if (resTitle) {
+      resTitle.innerText = savedName ? savedName + " — " + baseWard : baseWard + " Councillor";
+    }
+
+    if (savedPhoto || savedName) {
       if (resCard) resCard.classList.remove("hidden");
-      if (admPreview) { admPreview.src = appState.councillorPhoto; admPreview.style.display = "block"; }
+      if (resImg) {
+        if (savedPhoto) {
+          resImg.src = savedPhoto;
+          resImg.style.display = "block";
+        } else {
+          resImg.style.display = "none";
+        }
+      }
+      if (admPreview) {
+        if (savedPhoto) {
+          admPreview.src = savedPhoto;
+          admPreview.style.display = "block";
+        } else {
+          admPreview.style.display = "none";
+        }
+      }
     } else {
       if (resCard) resCard.classList.add("hidden");
       if (admPreview) admPreview.style.display = "none";
     }
   }
 
-  function saveCouncillorPhoto() {
-    const input = document.getElementById("councillorPhotoInput");
-    if (!input || !input.files || !input.files[0]) {
-      showToast("⚠️ Please choose a profile photo first");
+  async function saveCouncillorProfile() {
+    const nameInput = document.getElementById("councillorNameInput");
+    const photoInput = document.getElementById("councillorPhotoInput");
+    const newName = nameInput ? nameInput.value.trim() : "";
+    const hasNewFile = photoInput && photoInput.files && photoInput.files[0];
+
+    if (!newName && !hasNewFile && !appState.councillorPhoto) {
+      showToast("⚠️ Please enter a Councillor Name or choose a photo");
       return;
     }
+
+    appState.councillorName = newName;
+
+    if (!hasNewFile) {
+      renderCouncillorProfile();
+      if (typeof saveStateToCloud === "function") await saveStateToCloud();
+      showToast("✅ Ward Councillor profile saved!");
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = new Image();
@@ -1770,21 +1811,24 @@
         const sy = (img.height - minSide) / 2;
         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
         appState.councillorPhoto = canvas.toDataURL("image/jpeg", 0.78);
-        input.value = "";
+        photoInput.value = "";
         renderCouncillorProfile();
         if (typeof saveStateToCloud === "function") await saveStateToCloud();
-        showToast("✅ Councillor profile picture updated!");
+        showToast("✅ Councillor name & photo updated!");
       };
       img.src = e.target.result;
     };
-    reader.readAsDataURL(input.files[0]);
+    reader.readAsDataURL(photoInput.files[0]);
   }
 
   async function removeCouncillorPhoto() {
     appState.councillorPhoto = "";
+    appState.councillorName = "";
+    const nameInput = document.getElementById("councillorNameInput");
+    if (nameInput) nameInput.value = "";
     renderCouncillorProfile();
     if (typeof saveStateToCloud === "function") await saveStateToCloud();
-    showToast("🗑️ Councillor profile picture removed");
+    showToast("🗑️ Councillor profile cleared");
   }
 
   function renderAll() {
