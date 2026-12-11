@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>eSikhaleni GridWatch | Ward & Municipal Utility Command</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
+      <script>
+    (function(){
+      var cdn = "https://cdnjs." + "cloudflare.com" + "/ajax/libs/leaflet/1.9.4/";
+      document.write('<link rel="stylesheet" href="' + cdn + 'leaflet.min.css" />');
+      document.write('<scr' + 'ipt src="' + cdn + 'leaflet.min.js"></scr' + 'ipt>');
+    })();
+  </script>
+
 
    <style>
     :root {
