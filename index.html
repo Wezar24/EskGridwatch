@@ -305,6 +305,14 @@
 
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
       <div id="viewResident">
+    <div id="residentCouncillorCard" class="hidden" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:12px 14px; margin-bottom:12px; display:flex; align-items:center; gap:12px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
+      <img id="residentCouncillorImg" src="" alt="Ward Councillor" onclick="openPhotoZoom(this.src)" style="width:62px; height:62px; border-radius:50%; object-fit:cover; border:2.5px solid #0f172a; cursor:pointer; flex-shrink:0;" />
+      <div style="min-width:0;">
+        <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; color:#0284c7; letter-spacing:0.04em;">Official Ward Leadership</div>
+        <div id="residentCouncillorTitle" style="font-size:0.95rem; font-weight:800; color:#0f172a;">Ward Councillor</div>
+        <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">🔍 Tap photo to enlarge</div>
+      </div>
+    </div>
 
     <div class="sos-strip">
       <a href="tel:0357968027" class="sos-btn sos-saps">🚓 eSikhaleni SAPS: 035 796 8027</a>
@@ -543,6 +551,20 @@
       </div>
       <div id="adminGalleryList" style="margin-top:10px;"></div>
     </div>
+          <div class="card" style="border: 1.5px solid #93c5fd; background: #eff6ff;">
+      <div class="card-title" style="color:#1e3a8a; margin-bottom:6px;">
+        <span>👤 Ward Councillor Profile Picture</span>
+        <button type="button" onclick="removeCouncillorPhoto()" style="background:none; border:none; color:#b91c1c; font-size:0.72rem; font-weight:800; cursor:pointer; text-decoration:underline;">Remove</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="adminCouncillorPreview" src="" alt="Preview" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #1e3a8a; background:#fff; display:none;" />
+        <div style="flex:1;">
+          <input type="file" id="councillorPhotoInput" accept="image/*" style="padding:6px; background:#fff; font-size:0.8rem;" />
+        </div>
+        <button type="button" class="btn" style="width:auto; margin-top:0; padding:9px 12px; background:#1e3a8a;" onclick="saveCouncillorPhoto()">Save</button>
+      </div>
+    </div>
+
       <div class="card" style="border: 1.5px solid #86efac; background: #f0fdf4;">
 
            <div class="card-title" style="color: #166534; margin-bottom:0; cursor:pointer;" onclick="toggleAdminJobForm()">
@@ -1708,12 +1730,69 @@
     }
     showToast("📋 Published & Copied for WhatsApp!");
   }
+  function renderCouncillorProfile() {
+    const resCard = document.getElementById("residentCouncillorCard");
+    const resImg = document.getElementById("residentCouncillorImg");
+    const resTitle = document.getElementById("residentCouncillorTitle");
+    const admPreview = document.getElementById("adminCouncillorPreview");
+    const wardNum = (typeof currentWardId === "string" && currentWardId.startsWith("ward_")) ? currentWardId.replace("ward_", "") : "14";
+    const wardLabel = wardNum === "14" ? "Ward 14 (eSikhaleni H/J) Councillor" : "Ward " + wardNum + " Councillor";
+
+    if (resTitle) resTitle.innerText = wardLabel;
+
+    if (appState.councillorPhoto) {
+      if (resImg) resImg.src = appState.councillorPhoto;
+      if (resCard) resCard.classList.remove("hidden");
+      if (admPreview) { admPreview.src = appState.councillorPhoto; admPreview.style.display = "block"; }
+    } else {
+      if (resCard) resCard.classList.add("hidden");
+      if (admPreview) admPreview.style.display = "none";
+    }
+  }
+
+  function saveCouncillorPhoto() {
+    const input = document.getElementById("councillorPhotoInput");
+    if (!input || !input.files || !input.files[0]) {
+      showToast("⚠️ Please choose a profile photo first");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement("canvas");
+        const size = 320;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        appState.councillorPhoto = canvas.toDataURL("image/jpeg", 0.78);
+        input.value = "";
+        renderCouncillorProfile();
+        if (typeof saveStateToCloud === "function") await saveStateToCloud();
+        showToast("✅ Councillor profile picture updated!");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  async function removeCouncillorPhoto() {
+    appState.councillorPhoto = "";
+    renderCouncillorProfile();
+    if (typeof saveStateToCloud === "function") await saveStateToCloud();
+    showToast("🗑️ Councillor profile picture removed");
+  }
 
   function renderAll() {
     renderMissingPersons();
     renderBanner();
         renderOpportunities();
         renderCommunityGallery();
+    renderCouncillorProfile();
 
     const resList = document.getElementById("residentStatusList");
     const admList = document.getElementById("adminClusterList");
