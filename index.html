@@ -314,15 +314,32 @@
 
   <!-- ==================== 1. RESIDENT VIEW (WHATSAPP LINK) ==================== -->
       <div id="viewResident">
-    <div id="residentCouncillorCard" class="hidden" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:12px 14px; margin-bottom:12px; display:flex; align-items:center; gap:12px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
-      <img id="residentCouncillorImg" src="" alt="Ward Councillor" onclick="openPhotoZoom(this.src)" style="width:62px; height:62px; border-radius:50%; object-fit:cover; border:2.5px solid #0f172a; cursor:pointer; flex-shrink:0;" />
-      <div style="min-width:0;">
-               <div id="residentCouncillorBadge" style="font-size:0.75rem; font-weight:900; text-transform:uppercase; color:#0284c7; letter-spacing:0.04em;">Official Ward Leadership</div>
+       <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+      <label for="wardLookupInput" style="margin:0 0 4px; font-size:0.74rem; color:#0f172a;">🔍 Don't know your Ward? Type your Section, Suburb or Area:</label>
+      <input type="text" id="wardLookupInput" placeholder="e.g. H-Section, Gobandlovu, Empangeni, Meerensee..." oninput="runWardLookup()" style="padding:7px 9px; font-size:0.8rem;" />
+      <div id="wardLookupResults" style="margin-top:4px;"></div>
+    </div>
 
-        <div id="residentCouncillorTitle" style="font-size:0.95rem; font-weight:800; color:#0f172a;">Ward Councillor</div>
-        <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">🔍 Tap photo to enlarge</div>
+    <div id="residentCouncillorCard" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:12px 14px; margin-bottom:12px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img id="residentCouncillorImg" src="" alt="Ward Councillor" onclick="openPhotoZoom(this.src)" style="width:62px; height:62px; border-radius:50%; object-fit:cover; border:2.5px solid #0f172a; cursor:pointer; flex-shrink:0; display:none;" />
+        <div style="min-width:0; flex:1;">
+          <div id="residentCouncillorBadge" style="font-size:0.75rem; font-weight:900; text-transform:uppercase; color:#0284c7; letter-spacing:0.04em;">Official Ward Leadership</div>
+          <div id="residentCouncillorTitle" style="font-size:0.95rem; font-weight:800; color:#0f172a;">Ward Councillor</div>
+          <div id="residentPhotoHint" style="font-size:0.7rem; color:#64748b; margin-top:1px; display:none;">🔍 Tap photo to enlarge</div>
+        </div>
+      </div>
+
+      <div id="residentOfficeDetails" style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:0.76rem; color:#334155; line-height:1.45;"></div>
+
+      <div id="residentCommitteeWrap" class="hidden" style="margin-top:8px;">
+        <button type="button" onclick="document.getElementById('residentCommitteeList').classList.toggle('hidden')" style="width:100%; text-align:left; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; font-size:0.75rem; font-weight:800; color:#0f172a; cursor:pointer;">
+          👥 View Ward Committee Members ▾
+        </button>
+        <div id="residentCommitteeList" class="hidden" style="margin-top:6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; font-size:0.75rem; color:#334155; line-height:1.5;"></div>
       </div>
     </div>
+
 
     <div class="sos-strip">
       <a href="tel:0357968027" class="sos-btn sos-saps">🚓 eSikhaleni SAPS: 035 796 8027</a>
@@ -636,6 +653,19 @@
         </div>
         <button type="button" class="btn" style="width:auto; margin-top:0; padding:9px 12px; background:#1e3a8a;" onclick="saveCouncillorProfile()">Save</button>
       </div>
+                  <div class="grid-2" style="margin-top:8px; margin-bottom:6px;">
+        <div>
+          <label for="councillorPhoneInput" style="margin-top:0; font-size:0.72rem; color:#1e3a8a;">3. Official Phone / WhatsApp</label>
+          <input type="text" id="councillorPhoneInput" placeholder="e.g. 082 123 4567" style="padding:7px; font-size:0.8rem; background:#fff;" />
+        </div>
+        <div>
+          <label for="councillorHoursInput" style="margin-top:0; font-size:0.72rem; color:#1e3a8a;">4. Office Address &amp; Hours</label>
+          <input type="text" id="councillorHoursInput" placeholder="e.g. H-Sec Office • Mon–Fri 08:00–16:00" style="padding:7px; font-size:0.8rem; background:#fff;" />
+        </div>
+      </div>
+      <label for="councillorCommitteeInput" style="margin-top:0; font-size:0.72rem; color:#1e3a8a;">5. Ward Committee Members (One per line: Name - Portfolio)</label>
+      <textarea id="councillorCommitteeInput" rows="3" placeholder="e.g.&#10;N. Zulu - Infrastructure & Water&#10;T. Mthembu - Safety & CPF&#10;S. Ndlovu - Youth & Sports" style="width:100%; padding:7px; font-size:0.78rem; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:6px;"></textarea>
+
     </div>
     <div class="card" style="border: 1.5px solid #f59e0b; background: #fffbeb;">
       <div class="card-title" style="color:#92400e; margin-bottom:6px;">
@@ -999,6 +1029,9 @@
         appState.plannedNotices = data.plannedNotices || [];
         appState.pendingStreetEvents = data.pendingStreetEvents || [];
         appState.venueBookings = data.venueBookings || [];
+        appState.councillorPhone = data.councillorPhone || "";
+        appState.officeHours = data.officeHours || "";
+        appState.wardCommittee = data.wardCommittee || "";
 
                 appState.gallery = data.gallery ? (Array.isArray(data.gallery) ? data.gallery : Object.values(data.gallery)) : [];
 
@@ -1833,72 +1866,144 @@
     }
     showToast("📋 Published & Copied for WhatsApp!");
   }
-    function renderCouncillorProfile() {
-    const resCard = document.getElementById("residentCouncillorCard");
+  const UMHLATHUZE_WARD_DIRECTORY = [
+    { ward: "ward_1", label: "Ward 1 — Meerensee / Richards Bay Harbour" },
+    { ward: "ward_2", label: "Ward 2 — Arboretum / Veldenvlei (Richards Bay)" },
+    { ward: "ward_3", label: "Ward 3 — Birdswood / Wildenweide (Richards Bay)" },
+    { ward: "ward_4", label: "Ward 4 — Brackenham / Aquadene (Richards Bay)" },
+    { ward: "ward_5", label: "Ward 5 — Mandlazini / Mzingazi" },
+    { ward: "ward_6", label: "Ward 6 — Nseleni / Khoza" },
+    { ward: "ward_7", label: "Ward 7 — Nseleni / Ntambanana" },
+    { ward: "ward_8", label: "Ward 8 — Nseleni / Mbonambi Border" },
+    { ward: "ward_9", label: "Ward 9 — Empangeni Central / Nyala Park" },
+    { ward: "ward_10", label: "Ward 10 — Fairview / Kildare / Empangeni Rail" },
+    { ward: "ward_11", label: "Ward 11 — Felixton / Vulindlela" },
+    { ward: "ward_12", label: "Ward 12 — Gobandlovu / KwaDlangezwa" },
+    { ward: "ward_13", label: "Ward 13 — eSikhaleni H2 / Extension / Mkhwanazi North" },
+    { ward: "ward_14", label: "Ward 14 — eSikhaleni H-Section & J-Section" },
+    { ward: "ward_15", label: "Ward 15 — eSikhaleni J-Section / Madlankala" },
+    { ward: "ward_16", label: "Ward 16 — eSikhaleni / Port Durnford" },
+    { ward: "ward_17", label: "Ward 17 — eSikhaleni / Mkobosa" },
+    { ward: "ward_18", label: "Ward 18 — eSikhaleni / Dube Village" },
+    { ward: "ward_19", label: "Ward 19 — Vulindlela / University of Zululand (UniZulu)" },
+    { ward: "ward_20", label: "Ward 20 — KwaDlangezwa / Niwe" },
+    { ward: "ward_21", label: "Ward 21 — KwaDlangezwa / Mpukunyoni" },
+    { ward: "ward_22", label: "Ward 22 — Ngwelezane A & B Sections" },
+    { ward: "ward_23", label: "Ward 23 — Ngwelezane / Madlebe" },
+    { ward: "ward_24", label: "Ward 24 — Ngwelezane / Empangeni Rural" },
+    { ward: "ward_25", label: "Ward 25 — eNseleni / Mabuyeni" },
+    { ward: "ward_26", label: "Ward 26 — Alton / Richards Bay Industrial" },
+    { ward: "ward_27", label: "Ward 27 — Mzingazi / Naval Island" },
+    { ward: "ward_28", label: "Ward 28 — Ngwelezane / Mevamhlophe" },
+    { ward: "ward_29", label: "Ward 29 — Empangeni / Hillview / Zidedele" },
+    { ward: "ward_30", label: "Ward 30 — Vulindlela / Mangeza" },
+    { ward: "ward_31", label: "Ward 31 — Ntambanana / Buchanana" },
+    { ward: "ward_32", label: "Ward 32 — Ntambanana / Somopho" },
+    { ward: "ward_33", label: "Ward 33 — Ntambanana / Mambuka" },
+    { ward: "ward_34", label: "Ward 34 — Ntambanana / Obizo" }
+  ];
+
+  function runWardLookup() {
+    const q = (document.getElementById("wardLookupInput")?.value || "").trim().toLowerCase();
+    const resEl = document.getElementById("wardLookupResults");
+    if (!resEl) return;
+    if (!q) { resEl.innerHTML = ""; return; }
+    const matches = UMHLATHUZE_WARD_DIRECTORY.filter(w => w.label.toLowerCase().includes(q)).slice(0, 5);
+    if (matches.length === 0) {
+      resEl.innerHTML = '<div style="font-size:0.73rem; color:#64748b; padding:3px 2px;">No matching area found—try typing your main suburb or section (e.g. H-Section, Ngwelezane, Meerensee).</div>';
+      return;
+    }
+    resEl.innerHTML = matches.map(m => '<button type="button" onclick="selectLookedUpWard(\'' + m.ward + '\')" style="display:block; width:100%; text-align:left; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:7px; padding:6px 9px; margin-top:4px; font-size:0.76rem; font-weight:800; cursor:pointer;">📍 Switch to ' + m.label + '</button>').join("");
+  }
+
+  function selectLookedUpWard(wardId) {
+    const sel = document.getElementById("wardSelector");
+    if (sel) {
+      sel.value = wardId;
+      sel.dispatchEvent(new Event("change"));
+    }
+    document.getElementById("wardLookupInput").value = "";
+    document.getElementById("wardLookupResults").innerHTML = "";
+    showToast("✅ Switched to " + wardId.replace("ward_", "Ward "));
+  }
+
+  function renderCouncillorProfile() {
     const resImg = document.getElementById("residentCouncillorImg");
+    const resPhotoHint = document.getElementById("residentPhotoHint");
     const resTitle = document.getElementById("residentCouncillorTitle");
+    const resBadge = document.getElementById("residentCouncillorBadge");
+    const resOffice = document.getElementById("residentOfficeDetails");
+    const resCommWrap = document.getElementById("residentCommitteeWrap");
+    const resCommList = document.getElementById("residentCommitteeList");
     const admPreview = document.getElementById("adminCouncillorPreview");
-    const admNameInput = document.getElementById("councillorNameInput");
+
     const wardNum = (typeof currentWardId === "string" && currentWardId.startsWith("ward_")) ? currentWardId.replace("ward_", "") : "14";
-    const baseWard = wardNum === "14" ? "Ward 14 (eSikhaleni H/J)" : "Ward " + wardNum;
+    const dirMatch = UMHLATHUZE_WARD_DIRECTORY.find(w => w.ward === currentWardId);
+    const baseWard = dirMatch ? dirMatch.label : ("Ward " + wardNum);
+
     const savedName = (appState.councillorName || "").trim();
     const savedPhoto = appState.councillorPhoto || "";
+    const savedPhone = (appState.councillorPhone || "").trim();
+    const savedHours = (appState.officeHours || "").trim();
+    const savedCommittee = (appState.wardCommittee || "").trim();
 
-    if (admNameInput && document.activeElement !== admNameInput) {
-      admNameInput.value = savedName;
+    if (document.getElementById("councillorNameInput") && document.activeElement !== document.getElementById("councillorNameInput")) document.getElementById("councillorNameInput").value = savedName;
+    if (document.getElementById("councillorPhoneInput") && document.activeElement !== document.getElementById("councillorPhoneInput")) document.getElementById("councillorPhoneInput").value = savedPhone;
+    if (document.getElementById("councillorHoursInput") && document.activeElement !== document.getElementById("councillorHoursInput")) document.getElementById("councillorHoursInput").value = savedHours;
+    if (document.getElementById("councillorCommitteeInput") && document.activeElement !== document.getElementById("councillorCommitteeInput")) document.getElementById("councillorCommitteeInput").value = savedCommittee;
+
+    if (resBadge) resBadge.innerText = savedName ? savedName : "Official Ward Leadership";
+    if (resTitle) resTitle.innerText = baseWard;
+
+    if (resImg) {
+      resImg.src = savedPhoto;
+      resImg.style.display = savedPhoto ? "block" : "none";
+    }
+    if (resPhotoHint) resPhotoHint.style.display = savedPhoto ? "block" : "none";
+    if (admPreview) {
+      admPreview.src = savedPhoto;
+      admPreview.style.display = savedPhoto ? "block" : "none";
     }
 
-           const resBadge = document.getElementById("residentCouncillorBadge");
-    if (resBadge) {
-      resBadge.innerText = savedName ? savedName : "Official Ward Leadership";
-    }
-    if (resTitle) {
-      resTitle.innerText = baseWard + " Councillor";
-    }
-
-
-
-    if (savedPhoto || savedName) {
-      if (resCard) resCard.classList.remove("hidden");
-      if (resImg) {
-        if (savedPhoto) {
-          resImg.src = savedPhoto;
-          resImg.style.display = "block";
-        } else {
-          resImg.style.display = "none";
-        }
+    if (resOffice) {
+      let infoHtml = "";
+      if (savedHours) infoHtml += '<div>🏢 <strong>Office &amp; Hours:</strong> ' + savedHours + '</div>';
+      if (savedPhone) {
+        const cleanWa = savedPhone.replace(/\D/g, "").replace(/^0/, "27");
+        infoHtml += '<div style="margin-top:4px; display:flex; gap:6px;">'
+          + '<a href="tel:' + savedPhone.replace(/\s+/g, "") + '" style="flex:1; text-align:center; background:#e0f2fe; color:#0369a1; padding:5px 8px; border-radius:7px; text-decoration:none; font-weight:800;">📞 Call ' + savedPhone + '</a>'
+          + '<a href="https://wa.me' + cleanWa + '" target="_blank" rel="noopener" style="flex:1; text-align:center; background:#dcfce7; color:#166534; padding:5px 8px; border-radius:7px; text-decoration:none; font-weight:800;">📲 WhatsApp Office</a>'
+          + '</div>';
       }
-      if (admPreview) {
-        if (savedPhoto) {
-          admPreview.src = savedPhoto;
-          admPreview.style.display = "block";
-        } else {
-          admPreview.style.display = "none";
-        }
+      if (!savedHours && !savedPhone) {
+        infoHtml = '<div style="color:#64748b; font-style:italic;">Official office contact &amp; hours will appear once updated by the Ward Councillor.</div>';
       }
-    } else {
-      if (resCard) resCard.classList.add("hidden");
-      if (admPreview) admPreview.style.display = "none";
+      resOffice.innerHTML = infoHtml;
+    }
+
+    if (resCommWrap && resCommList) {
+      if (savedCommittee) {
+        resCommWrap.classList.remove("hidden");
+        resCommList.innerHTML = savedCommittee.split("\n").filter(Boolean).map(line => '<div>• ' + line + '</div>').join("");
+      } else {
+        resCommWrap.classList.add("hidden");
+      }
     }
   }
 
   async function saveCouncillorProfile() {
-    const nameInput = document.getElementById("councillorNameInput");
     const photoInput = document.getElementById("councillorPhotoInput");
-    const newName = nameInput ? nameInput.value.trim() : "";
     const hasNewFile = photoInput && photoInput.files && photoInput.files[0];
 
-    if (!newName && !hasNewFile && !appState.councillorPhoto) {
-      showToast("⚠️ Please enter a Councillor Name or choose a photo");
-      return;
-    }
-
-    appState.councillorName = newName;
+    appState.councillorName = (document.getElementById("councillorNameInput")?.value || "").trim();
+    appState.councillorPhone = (document.getElementById("councillorPhoneInput")?.value || "").trim();
+    appState.officeHours = (document.getElementById("councillorHoursInput")?.value || "").trim();
+    appState.wardCommittee = (document.getElementById("councillorCommitteeInput")?.value || "").trim();
 
     if (!hasNewFile) {
       renderCouncillorProfile();
       if (typeof saveToCloud === "function") await saveToCloud();
-      showToast("✅ Ward Councillor profile saved!");
+      showToast("✅ Official Ward Directory & Profile saved!");
       return;
     }
 
@@ -1912,14 +2017,12 @@
         canvas.height = size;
         const ctx = canvas.getContext("2d");
         const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
         appState.councillorPhoto = canvas.toDataURL("image/jpeg", 0.78);
         photoInput.value = "";
         renderCouncillorProfile();
         if (typeof saveToCloud === "function") await saveToCloud();
-        showToast("✅ Councillor name & photo updated!");
+        showToast("✅ Ward Directory & Councillor photo updated!");
       };
       img.src = e.target.result;
     };
@@ -1928,13 +2031,11 @@
 
   async function removeCouncillorPhoto() {
     appState.councillorPhoto = "";
-    appState.councillorName = "";
-    const nameInput = document.getElementById("councillorNameInput");
-    if (nameInput) nameInput.value = "";
     renderCouncillorProfile();
     if (typeof saveToCloud === "function") await saveToCloud();
-    showToast("🗑️ Councillor profile cleared");
+    showToast("🗑️ Profile photo removed");
   }
+
   let resLeafletMap = null, admLeafletMap = null, admPickedLatLng = [-28.8755, 31.8955];
 
   function toggleStreetEventForm() {
@@ -2062,6 +2163,7 @@
       return;
     }
     const bookings = appState.venueBookings || [];
+    
     const clash = bookings.find(b => b.status === "approved" && b.venue === venue && b.date === dateVal);
     if (clash) {
       badge.style.background = "#fef2f2";
